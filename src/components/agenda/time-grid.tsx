@@ -411,18 +411,27 @@ function EventBlock({
         width: `calc(${100 / placed.cols}% - 2px)`,
       }}
     >
-      <span
-        className={cn(
-          "font-semibold hyphens-auto [overflow-wrap:anywhere]",
-          // En Semana las columnas son angostas: se llena cada línea letra por letra antes del "…".
-          week ? "text-[10px] leading-[12px] [word-break:break-all]" : day ? "text-sm leading-[18px]" : "text-xs leading-[14px]",
-        )}
-        // Se corta con "…" al final de la última línea que cabe (nunca a la mitad de una letra).
-        style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines, overflow: "hidden" }}
-      >
-        {done && <Check aria-hidden className="mr-0.5 inline size-3 -translate-y-px" strokeWidth={3} />}
-        {name}
-      </span>
+      {week ? (
+        // En Semana las columnas son angostas: una palabra por línea, cortada con "…" si no cabe, y "…" al
+        // final si quedan palabras sin mostrar. Nunca se parte una palabra en dos líneas.
+        <span className="flex min-w-0 flex-col text-[10px] leading-[12px] font-semibold">
+          {weekLines(name, lines).map((w, i) => (
+            <span key={i} className="truncate">
+              {i === 0 && done && <Check aria-hidden className="mr-0.5 inline size-3 -translate-y-px" strokeWidth={3} />}
+              {w}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span
+          className={cn("font-semibold hyphens-auto [overflow-wrap:anywhere]", day ? "text-sm leading-[18px]" : "text-xs leading-[14px]")}
+          // Se corta con "…" al final de la última línea que cabe (nunca a la mitad de una letra).
+          style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: lines, overflow: "hidden" }}
+        >
+          {done && <Check aria-hidden className="mr-0.5 inline size-3 -translate-y-px" strokeWidth={3} />}
+          {name}
+        </span>
+      )}
       {showTime && (
         <span className={cn("flex min-w-0 items-center gap-1 truncate opacity-80", week ? "text-[9px] leading-[12px]" : "text-[11px] leading-[14px]")}>
           <span className="truncate">
@@ -436,4 +445,19 @@ function EventBlock({
       {day && height >= 56 && !proposed && <ChevronRight aria-hidden className="absolute top-1/2 right-1 size-4 -translate-y-1/2 opacity-40" />}
     </button>
   );
+}
+
+/** Palabras del nombre, una por línea, hasta `max` líneas; si sobran, la última termina en "…". */
+function weekLines(name: string, max: number): string[] {
+  // Las palabras cortas ("de", "con", "a") van en la misma línea que la siguiente.
+  const words: string[] = [];
+  for (const w of name.split(/\s+/).filter(Boolean)) {
+    const prev = words.at(-1);
+    if (prev && prev.length <= 3 && !prev.includes(" ")) words[words.length - 1] = `${prev} ${w}`;
+    else words.push(w);
+  }
+  if (words.length <= max) return words;
+  const shown = words.slice(0, Math.max(1, max));
+  shown[shown.length - 1] += "…";
+  return shown;
 }
