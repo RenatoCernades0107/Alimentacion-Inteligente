@@ -12,6 +12,8 @@ export type Family = {
   name: string;
   meals_per_day: 3 | 4 | 5;
   timezone: string;
+  /** Hora por defecto de cada franja ("HH:MM"); usar slotTimes() de src/lib/meal-times.ts para leerla. */
+  slot_times?: Partial<Record<MealSlot, string>> | null;
 };
 
 export type Profile = {
@@ -46,6 +48,8 @@ export type Food = {
   protein_100g: number | null;
   carbs_100g: number | null;
   fat_100g: number | null;
+  /** Vitaminas, minerales y fibra por 100 g (claves de MICROS en src/lib/micros.ts); null = sin dato. */
+  micros_100g?: Partial<Record<import("./micros").MicroKey, number>> | null;
 };
 
 export type InventoryItem = {
@@ -123,6 +127,8 @@ export type Meal = {
   portion_scale: number;
   /** kcal por porción ingresadas a mano (comidas sin receta). */
   kcal_per_serving: number | null;
+  /** Hora propia ("HH:MM[:SS]"); null = la hora por defecto de su franja (src/lib/meal-times.ts). */
+  time?: string | null;
   recipe?: Pick<Recipe, "id" | "slug" | "name_es" | "name_en" | "emoji" | "image_url" | "servings" | "kcal_per_serving" | "kcal_complete"> | null;
   series?: { recurrence: Recurrence } | null;
   proposer?: { full_name: string | null } | null;
@@ -140,6 +146,8 @@ export type MealSeries = {
   materialized_until: string;
   custom_items?: boolean;
   kcal_per_serving?: number | null;
+  /** Hora propia de toda la recurrencia; null = la de la franja. */
+  time?: string | null;
 };
 
 /** Integrante sin cuenta (bebé, niño), administrado por los padres. */
