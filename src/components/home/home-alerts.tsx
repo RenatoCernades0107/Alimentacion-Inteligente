@@ -3,21 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { BellRing, ChevronRight, Clock, Scale, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Bell, BellRing, ChevronRight, Clock, Scale, TriangleAlert, type LucideIcon } from "lucide-react";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { FoodImage } from "@/components/food-image";
 import { ExpiryBadge } from "@/components/inventory/expiry-badge";
-import { PushCard } from "@/components/family/push-card";
 import { HomeMeals } from "@/components/meals/home-meals";
 import { itemName, type InventoryItem, type Meal, type MealSlot } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type Panel = "proposals" | "pending" | "expiring";
+type Panel = "menu" | "proposals" | "pending" | "expiring";
 
 /**
- * Avisos del inicio en una fila de píldoras: lo que antes ocupaba toda la pantalla "Hoy" (propuestas
- * de los hijos, comidas sin marcar, alimentos por vencer) cabe sobre el calendario sin empujarlo.
- * Cada píldora abre su lista en una hoja inferior.
+ * Avisos del inicio detrás de una campana en el encabezado del calendario (propuestas de los hijos,
+ * comidas sin marcar, alimentos por vencer, datos por completar): el número indica cuántos hay. Si hay
+ * uno solo se abre directo su lista; si hay varios, primero se elige cuál en una hoja inferior.
  */
 export function HomeAlerts({
   today, isParent, slots, mealsPerDay, myKcal, needsBody, proposals, pending, expiring,
@@ -33,6 +32,7 @@ export function HomeAlerts({
   expiring: InventoryItem[];
 }) {
   const t = useTranslations("home");
+  const ta = useTranslations("agenda");
   const tw = useTranslations("weight");
   const locale = useLocale();
   const [open, setOpen] = useState<Panel | null>(null);
@@ -51,34 +51,72 @@ export function HomeAlerts({
   ];
   const visible = pills.filter((p) => p.show);
 
+  const count = visible.length + (needsBody ? 1 : 0);
+  const urgent = proposals.length > 0 || soon > 0;
+
   return (
     <>
-      <PushCard compact />
-
-      {(visible.length > 0 || needsBody) && (
-        <div className="-mx-4 mt-1 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-          {visible.map(({ key, icon: Icon, label, tone }) => (
-            <button
-              key={key}
-              onClick={() => setOpen(key)}
-              className={cn("flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition-transform active:scale-95", tone)}
-            >
-              <Icon className="size-4" />
-              {label}
-            </button>
-          ))}
-          {needsBody && (
-            <Link href="/weight" className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary ring-1 ring-primary/20">
-              <Scale className="size-4" />
-              {tw("cardAction")}
-            </Link>
-          )}
-        </div>
-      )}
+      <button
+        type="button"
+        onClick={() => setOpen(visible.length === 1 && !needsBody ? visible[0].key : "menu")}
+        aria-label={`${ta("alerts")}: ${ta("alertsCount", { count })}`}
+        className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-muted active:bg-muted"
+      >
+        {count > 0 ? <BellRing className="size-5" /> : <Bell className="size-5" />}
+        {count > 0 && (
+          <span
+            aria-hidden
+            className={cn(
+              "absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ring-2 ring-background",
+              urgent ? "bg-red-500" : "bg-amber-500",
+            )}
+          >
+            {count}
+          </span>
+        )}
+      </button>
 
       <Drawer open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
         <DrawerContent>
           <div className="mx-auto w-full max-w-lg overflow-y-auto px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+            {open === "menu" && (
+              <>
+                <DrawerHeader className="px-0">
+                  <DrawerTitle>{ta("alerts")}</DrawerTitle>
+                  {count === 0 && <DrawerDescription>{ta("alertsEmpty")}</DrawerDescription>}
+                </DrawerHeader>
+                {count > 0 && (
+                  <ul className="space-y-2">
+                    {visible.map(({ key, icon: Icon, label, tone }) => (
+                      <li key={key}>
+                        <button
+                          type="button"
+                          onClick={() => setOpen(key)}
+                          className={cn("flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left font-medium ring-1 transition-transform active:scale-[0.98]", tone)}
+                        >
+                          <Icon className="size-5 shrink-0" />
+                          <span className="min-w-0 flex-1">{label}</span>
+                          <ChevronRight className="size-4 shrink-0 opacity-60" />
+                        </button>
+                      </li>
+                    ))}
+                    {needsBody && (
+                      <li>
+                        <Link
+                          href="/weight"
+                          onClick={() => setOpen(null)}
+                          className="flex w-full items-center gap-3 rounded-2xl bg-primary/10 px-4 py-3 font-medium text-primary ring-1 ring-primary/20"
+                        >
+                          <Scale className="size-5 shrink-0" />
+                          <span className="min-w-0 flex-1">{tw("cardAction")}</span>
+                          <ChevronRight className="size-4 shrink-0 opacity-60" />
+                        </Link>
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </>
+            )}
             {open === "proposals" && (
               <>
                 <DrawerHeader className="px-0">

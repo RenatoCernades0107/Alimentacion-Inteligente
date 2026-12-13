@@ -9,6 +9,7 @@ import { ALL_SLOTS, MATERIALIZE_DAYS, RECURRENCES } from "@/lib/meals";
 import { notifyFamily } from "@/lib/push";
 import { loadMealItems } from "@/lib/meal-items";
 import { convert, formatQuantity, UNITS } from "@/lib/units";
+import { normalizeTime } from "@/lib/meal-times";
 import type { InventoryItem, MealSlot, Recurrence, Unit } from "@/lib/types";
 import es from "../../../messages/es.json";
 import en from "../../../messages/en.json";
@@ -21,6 +22,8 @@ export type MealInput = {
   recurrence?: Recurrence | null;
   /** kcal por porción ingresadas a mano; solo para comidas sin receta. */
   kcal_per_serving?: number | null;
+  /** Hora propia ("HH:MM"); null = la de su franja; sin la clave = no se cambia (al editar). */
+  time?: string | null;
 };
 
 export type Scope = "one" | "series";
@@ -33,18 +36,23 @@ function validate(input: MealInput) {
   const kcal = input.kcal_per_serving == null ? null : Math.round(Number(input.kcal_per_serving));
   if (kcal !== null && !(Number.isFinite(kcal) && kcal >= 1 && kcal <= 3000)) throw new Error("invalid");
   // Con receta las kcal salen de sus ingredientes; la manual solo aplica a comidas sin receta.
-  return { recipe_id: input.recipe_id || null, title: input.recipe_id ? null : title, kcal_per_serving: input.recipe_id ? null : kcal };
+  if (input.time != null && !normalizeTime(input.time)) throw new Error("invalid");
+  return {
+    recipe_id: input.recipe_id || null, title: input.recipe_id ? null : title, kcal_per_serving: input.recipe_id ? null : kcal,
+    // undefined = no tocar la hora (las ediciones que no la traen la conservan).
+    time: input.time === undefined ? undefined : normalizeTime(input.time),
+  };
 }
 
 /** Padres: agrega una comida (única o recurrente). Hijos: la proponen. */
 export async function addMeal(input: MealInput) {
   const session = await requireMember();
   const { supabase, family, user, isParent } = session;
-  const { recipe_id, title, kcal_per_serving } = validate(input);
+  const { recipe_id, title, kcal_per_serving, time = null } = validate(input);
 
   if (!isParent) {
     const { error } = await supabase.from("meals").insert({
-      family_id: family.id, date: input.date, slot: input.slot, recipe_id, title, kcal_per_serving,
+      family_id: family.id, date: input.date, slot: input.slot, recipe_id, title, kcal_per_serving, time,
       status: "proposed", proposed_by: user.id,
     });
     if (error) throw new Error(error.message);
@@ -56,14 +64,14 @@ export async function addMeal(input: MealInput) {
     }, { role: "parent" });
   } else if (input.recurrence) {
     const { data: series, error } = await supabase.from("meal_series").insert({
-      family_id: family.id, recipe_id, title, kcal_per_serving, slot: input.slot, recurrence: input.recurrence,
+      family_id: family.id, recipe_id, title, kcal_per_serving, time, slot: input.slot, recurrence: input.recurrence,
       start_date: input.date, materialized_until: addDays(input.date, -1), created_by: user.id,
     }).select().single();
     if (error || !series) throw new Error(error?.message ?? "error");
     await materializeSeries(family.id, addDays(todayIn(family.timezone), MATERIALIZE_DAYS));
   } else {
     const { error } = await supabase.from("meals").insert({
-      family_id: family.id, date: input.date, slot: input.slot, recipe_id, title, kcal_per_serving, status: "planned",
+      family_id: family.id, date: input.date, slot: input.slot, recipe_id, title, kcal_per_serving, time, status: "planned",
     });
     if (error) throw new Error(error.message);
   }
@@ -73,9 +81,10 @@ export async function addMeal(input: MealInput) {
 /** Edita una comida o toda su recurrencia (desde hoy en adelante). */
 export async function updateMeal(id: string, input: MealInput, scope: Scope) {
   const { supabase, family } = await requireParent();
-  const { recipe_id, title, kcal_per_serving } = validate(input);
+  const { recipe_id, title, kcal_per_serving, time } = validate(input);
   const { data: meal } = await supabase.from("meals").select("*").eq("id", id).single();
   if (!meal) throw new Error("not found");
+  const timePatch = time === undefined ? {} : { time };
 
   if (scope === "series" && meal.series_id) {
     const today = todayIn(family.timezone);
@@ -91,7 +100,7 @@ export async function updateMeal(id: string, input: MealInput, scope: Scope) {
     const recipeChanged = recipe_id !== series.recipe_id;
     if (recipeChanged) await supabase.from("meal_items").delete().eq("series_id", series.id);
     await supabase.from("meal_series").update({
-      recipe_id, title, kcal_per_serving, slot: input.slot, recurrence, materialized_until: addDays(from, -1),
+      recipe_id, title, kcal_per_serving, slot: input.slot, recurrence, materialized_until: addDays(from, -1), ...timePatch,
       ...(recipeChanged ? { custom_items: false } : {}),
     }).eq("id", series.id);
     await materializeSeries(family.id, addDays(today, MATERIALIZE_DAYS));
@@ -100,10 +109,52 @@ export async function updateMeal(id: string, input: MealInput, scope: Scope) {
     const recipeChanged = recipe_id !== meal.recipe_id && meal.custom_items;
     if (recipeChanged) await supabase.from("meal_items").delete().eq("meal_id", id);
     const { error } = await supabase.from("meals").update({
-      date: input.date, slot: input.slot, recipe_id, title, kcal_per_serving, is_exception: !!meal.series_id,
+      date: input.date, slot: input.slot, recipe_id, title, kcal_per_serving, is_exception: !!meal.series_id, ...timePatch,
       ...(recipeChanged ? { custom_items: false } : {}),
       // Otra receta: la escala de porciones de la anterior ya no aplica.
       ...(recipe_id !== meal.recipe_id ? { portion_scale: 1 } : {}),
+    }).eq("id", id);
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath("/", "layout");
+}
+
+/** Cambia la hora de una comida (o de toda su recurrencia, desde hoy). null = la hora por defecto de su franja. */
+export async function setMealTime(id: string, time: string | null, scope: Scope) {
+  await moveMealTo(id, null, time, scope);
+}
+
+/**
+ * Mueve una comida a otro día y/o a otra hora (arrastrándola en el calendario). Cambiar el día aplica solo a
+ * esta comida (si es de una recurrencia queda como excepción); la hora puede aplicar a toda la recurrencia.
+ */
+export async function moveMeal(id: string, date: string, time: string | null, scope: Scope) {
+  await moveMealTo(id, date, time, scope);
+}
+
+async function moveMealTo(id: string, date: string | null, rawTime: string | null, scope: Scope) {
+  const { supabase, family } = await requireParent();
+  if (!UUID.test(id) || (date !== null && !isValidDate(date))) throw new Error("invalid");
+  const time = rawTime === null ? null : normalizeTime(rawTime);
+  if (rawTime !== null && !time) throw new Error("invalid");
+  const { data: meal } = await supabase.from("meals").select("id, date, series_id, status").eq("id", id).single();
+  if (!meal || meal.status === "cancelled") throw new Error("invalid");
+  const newDate = date ?? meal.date;
+  const dateChanged = newDate !== meal.date;
+
+  if (scope === "series" && meal.series_id && !dateChanged) {
+    const today = todayIn(family.timezone);
+    const { error } = await supabase.from("meal_series").update({ time }).eq("id", meal.series_id);
+    if (error) throw new Error(error.message);
+    // Las próximas ocurrencias que siguen a la recurrencia toman la nueva hora; las excepciones no.
+    await supabase.from("meals").update({ time })
+      .eq("series_id", meal.series_id).gte("date", today).eq("status", "planned").eq("is_exception", false);
+    const { error: own } = await supabase.from("meals").update({ time }).eq("id", id);
+    if (own) throw new Error(own.message);
+  } else {
+    // Solo esta: en una serie queda como excepción para que no se regenere con la hora o el día de la serie.
+    const { error } = await supabase.from("meals").update({
+      date: newDate, time, ...(meal.series_id ? { is_exception: true } : {}),
     }).eq("id", id);
     if (error) throw new Error(error.message);
   }
