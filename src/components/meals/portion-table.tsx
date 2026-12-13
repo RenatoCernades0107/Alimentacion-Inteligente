@@ -27,6 +27,7 @@ export function PortionTable({
   canAdjust,
   onScale,
   busy,
+  data: preloaded,
 }: {
   mealId: string;
   /** Multiplicador actual de los ingredientes (1 = como rinde la receta). */
@@ -35,12 +36,15 @@ export function PortionTable({
   canAdjust: boolean;
   onScale: (scale: number) => void;
   busy: boolean;
+  /** Datos ya pedidos por quien la usa (el detalle de la comida); sin esto la tabla los pide. null = error. */
+  data?: PortionsData | null;
 }) {
   const t = useTranslations("portions");
   const locale = useLocale();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   useEffect(() => {
+    if (preloaded !== undefined) return;
     let cancelled = false;
     fetch(`/api/meals/${mealId}/portions`, { cache: "no-store" })
       .then((res) => (res.ok ? (res.json() as Promise<PortionsData>) : Promise.reject(new Error(String(res.status)))))
@@ -49,9 +53,9 @@ export function PortionTable({
     return () => {
       cancelled = true;
     };
-  }, [mealId]);
+  }, [mealId, preloaded]);
 
-  const state = loaded?.mealId === mealId ? loaded : null;
+  const state = preloaded !== undefined ? { mealId, data: preloaded } : loaded?.mealId === mealId ? loaded : null;
   const nf = new Intl.NumberFormat(locale);
 
   if (!state) return <Skeleton className="h-36 w-full rounded-2xl" aria-label={t("loading")} />;

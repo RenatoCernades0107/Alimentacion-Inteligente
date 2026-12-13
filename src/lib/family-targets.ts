@@ -6,6 +6,7 @@ import { toBodyData, toLogPoints, type LogRow } from "@/lib/body-data";
 import { addDays, todayIn } from "@/lib/dates";
 import { memberAvatarSrc } from "@/lib/avatars";
 import type { MemberTarget } from "@/lib/portions";
+import type { NutritionProfile } from "@/lib/meal-editor";
 import type { BodyRow, Family, Role } from "@/lib/types";
 
 type BodyLog = LogRow & { body_id: string };
@@ -19,12 +20,23 @@ const LOG_WINDOW_DAYS = 60;
  * derivados; el visor debe ser un miembro de la familia (lo garantiza requireMember en quien llama).
  * `viewer.supabase` es el cliente con RLS del visor: sirve para saber qué fichas puede abrir.
  */
-export async function loadFamilyTargets(viewer: {
+export async function loadFamilyTargets(viewer: Viewer): Promise<MemberTarget[]> {
+  return (await loadFamilyNutrition(viewer)).targets;
+}
+
+type Viewer = {
   supabase: SupabaseClient;
   userId: string;
   isParent: boolean;
   family: Family;
-}): Promise<MemberTarget[]> {
+};
+
+/**
+ * Como loadFamilyTargets, y además el perfil nutricional derivado de cada persona (por `key`) para
+ * calcular metas de macros y micros en el servidor. Los perfiles no se deben enviar al cliente
+ * (salvo el del propio visor, y solo como metas ya calculadas).
+ */
+export async function loadFamilyNutrition(viewer: Viewer): Promise<{ targets: MemberTarget[]; profiles: Map<string, NutritionProfile> }> {
   const admin = createAdminClient();
   const today = todayIn(viewer.family.timezone);
 
@@ -71,6 +83,7 @@ export async function loadFamilyTargets(viewer: {
     );
   }
 
+  const nutrition = new Map<string, NutritionProfile>();
   const canOpen = (body: BodyRow | undefined, isSelf: boolean, kind: "profile" | "dependent", role: Role | null) => {
     if (body) return visibleIds.has(body.id);
     // Todavía sin datos: la propia persona, o un padre (de un hijo o de un dependiente), pueden completarlos.
@@ -86,8 +99,16 @@ export async function loadFamilyTargets(viewer: {
     role: Role | null,
   ): MemberTarget => {
     const t = dailyTarget(toBodyData(body), toLogPoints(body ? logsByBody.get(body.id) : undefined), today);
+    const key = `${kind === "profile" ? "p" : "d"}:${id}`;
+    nutrition.set(key, {
+      key,
+      kcal: t.status === "ok" ? t.kcal : null,
+      years: t.age?.years ?? null,
+      sex: body?.sex ?? null,
+      goal: t.plan?.direction ?? "maintain",
+    });
     return {
-      key: `${kind === "profile" ? "p" : "d"}:${id}`,
+      key,
       kind,
       id,
       name,
@@ -104,5 +125,6 @@ export async function loadFamilyTargets(viewer: {
     ...kids.map((d) => build("dependent", d.id, d.name, memberAvatarSrc({ avatar: d.avatar }), bodyByDependent.get(d.id), null)),
   ];
   // La propia persona primero.
-  return targets.sort((a, b) => Number(b.id === viewer.userId) - Number(a.id === viewer.userId));
+  targets.sort((a, b) => Number(b.id === viewer.userId) - Number(a.id === viewer.userId));
+  return { targets, profiles: nutrition };
 }
