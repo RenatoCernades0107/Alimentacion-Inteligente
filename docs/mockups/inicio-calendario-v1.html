@@ -1,0 +1,247 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#eef2ee;color:#1a1a1a;padding:40px 48px 48px;width:1800px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.sub{color:#666;font-size:15px;margin-top:6px;max-width:1300px}
+.row{display:flex;gap:44px;margin-top:30px;align-items:flex-start}
+.col{width:390px}
+.cap{font-size:13px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:.06em}
+.capt{font-size:17px;font-weight:700;margin:4px 0 4px}
+.capd{font-size:13px;color:#555;line-height:1.45;height:58px}
+.phone{width:390px;height:844px;background:#fff;border-radius:46px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #111,0 30px 60px rgba(0,0,0,.25);margin-top:16px}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:14px;font-weight:600}
+.g{color:#16a34a}.mut{color:#737373}
+.hdr{display:flex;align-items:center;gap:10px;padding:4px 16px 8px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#86efac,#16a34a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.month{font-size:20px;font-weight:800;flex:1;display:flex;align-items:center;gap:4px}
+.ibtn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#444}
+.today{border:1px solid #d4d4d4;border-radius:999px;font-size:12px;font-weight:600;padding:5px 11px}
+.seg{display:flex;margin:0 16px 8px;background:#f4f4f5;border-radius:12px;padding:3px}
+.seg span{flex:1;text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:9px;color:#666}
+.seg .on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.days{display:grid;grid-template-columns:34px repeat(7,1fr);padding:0 6px 0 4px;border-bottom:1px solid #eee}
+.dh{text-align:center;padding-bottom:6px}
+.dh .w{font-size:10px;font-weight:600;color:#777;text-transform:uppercase}
+.dh .n{font-size:17px;font-weight:700;width:30px;height:30px;line-height:30px;border-radius:50%;margin:1px auto 3px}
+.dh.t .n{background:#16a34a;color:#fff}.dh.t .w{color:#16a34a}
+.kb{height:4px;border-radius:2px;background:#eee;margin:0 7px;overflow:hidden}.kb i{display:block;height:100%;background:#16a34a;border-radius:2px}
+.grid{position:relative;display:grid;grid-template-columns:34px repeat(7,1fr);padding:0 6px 0 4px;height:546px;overflow:hidden}
+.hr{position:absolute;left:38px;right:6px;border-top:1px solid #f0f0f0}
+.hl{position:absolute;left:4px;width:28px;font-size:9px;color:#999;text-align:right;transform:translateY(-6px)}
+.colm{position:relative;border-left:1px solid #f3f3f3}
+.colm.t{background:rgba(22,163,74,.04)}
+.ev{position:absolute;left:1px;right:1px;border-radius:6px;padding:3px 4px;font-size:9.5px;line-height:1.15;font-weight:600;overflow:hidden;border-left:3px solid}
+.ev small{display:block;font-weight:500;opacity:.8;font-size:8.5px}
+.ev.done{opacity:.62}
+.b{background:#fef3c7;color:#92400e;border-color:#f59e0b}
+.s1{background:#ecfccb;color:#3f6212;border-color:#84cc16}
+.l{background:#ffedd5;color:#9a3412;border-color:#f97316}
+.s2{background:#fce7f3;color:#9d174d;border-color:#ec4899}
+.d{background:#e0e7ff;color:#3730a3;border-color:#6366f1}
+.now{position:absolute;left:-1px;right:0;height:2px;background:#ef4444}
+.now:before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ef4444}
+.fab{position:absolute;right:16px;bottom:100px;width:56px;height:56px;border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;color:#16a34a}
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:1px solid #eee;background:rgba(255,255,255,.95);display:grid;grid-template-columns:repeat(5,1fr);padding-top:8px}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:500;color:#888}
+.nav .a{color:#16a34a}
+.chef{width:48px;height:48px;margin-top:-22px;border-radius:16px;background:linear-gradient(135deg,#7c3aed,#c026d3,#f97316);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff,0 6px 14px rgba(192,38,211,.35)}
+/* month */
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 4px}
+.mw{font-size:10px;font-weight:600;color:#777;text-align:center;padding:4px 0 6px;text-transform:uppercase}
+.mc{height:98px;border-top:1px solid #f0f0f0;padding:3px 2px;overflow:hidden}
+.mc .n{font-size:12px;font-weight:600;text-align:center;width:22px;height:22px;line-height:22px;border-radius:50%;margin:0 auto 2px}
+.mc.o .n{color:#bbb}.mc.t .n{background:#16a34a;color:#fff}
+.chip{font-size:8.5px;font-weight:600;border-radius:4px;padding:1px 3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dotk{display:flex;justify-content:center;margin-top:2px}.dotk i{width:26px;height:3px;border-radius:2px;background:#eee;overflow:hidden;display:block}.dotk b{display:block;height:100%;background:#16a34a}
+.agenda{padding:10px 16px 0;border-top:1px solid #eee}
+.ai{display:flex;gap:10px;align-items:center;padding:7px 0}
+.ai img{width:40px;height:40px;border-radius:10px;object-fit:cover}
+.ai .t1{font-size:13.5px;font-weight:600}.ai .t2{font-size:11.5px;color:#777}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:#fff;border-radius:26px 26px 0 0;overflow:hidden}
+.grab{width:38px;height:5px;border-radius:3px;background:#ddd;margin:8px auto}
+.hero{height:150px;margin:0 14px;border-radius:18px;overflow:hidden;position:relative}
+.hero img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:10px;top:10px;background:#ffedd5;color:#9a3412;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px}
+.pad{padding:0 18px}
+.tt{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:12px}
+.meta{font-size:12.5px;color:#666;margin-top:3px;display:flex;gap:10px;align-items:center}
+.card{border:1px solid #eee;border-radius:16px;padding:12px;margin-top:12px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700}
+.ch span{font-size:11.5px;font-weight:500;color:#777}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.mac .lbl{font-size:11px;font-weight:600;color:#555}.mac .v{font-size:15px;font-weight:800;margin:1px 0 4px}.mac .v small{font-size:10.5px;font-weight:500;color:#888}
+.bar{height:6px;border-radius:3px;background:#f1f1f1;overflow:hidden;position:relative}.bar i{display:block;height:100%;border-radius:3px}
+.pr{background:#f43f5e}.cb{background:#fbbf24}.ft{background:#0ea5e9}
+.micro{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mi{font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;background:#f4f4f5}
+.mi.ok{background:#dcfce7;color:#166534}.mi.lo{background:#fef3c7;color:#92400e}
+.ing{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px solid #f5f5f5}
+.ing:last-child{border:0}
+.fi{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.ing .q{margin-left:auto;color:#555;font-weight:600;font-size:12.5px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700}
+.pri{background:#16a34a;color:#fff}.out{border:1px solid #ddd;color:#222}
+.aib{background:linear-gradient(135deg,#7c3aed,#c026d3,#f97316);color:#fff}
+/* edit */
+.ehdr{display:flex;align-items:center;padding:4px 10px 6px;gap:6px}
+.ehdr .tt2{flex:1;font-size:17px;font-weight:800}
+.goal{margin:2px 14px 0;border-radius:16px;padding:11px 12px;background:linear-gradient(135deg,#f5f3ff,#fdf4ff,#fff7ed);border:1px solid #ede9fe}
+.goal .gh{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#6d28d9}
+.goal p{font-size:11.5px;color:#555;margin-top:3px;line-height:1.35}
+.mrow{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:8px;margin-top:7px;font-size:11px;font-weight:600}
+.mrow .bar{height:8px;background:#fff}
+.mrow .tgt{position:absolute;top:-2px;bottom:-2px;width:2px;background:#111;border-radius:1px}
+.mrow .num{text-align:right;color:#444;font-variant-numeric:tabular-nums}
+.ghost{opacity:.35}
+.erow{display:flex;align-items:center;gap:9px;padding:9px 14px;border-bottom:1px solid #f3f3f3}
+.erow .nm{font-size:13.5px;font-weight:600}.erow .nm small{display:block;font-size:10.5px;font-weight:500;color:#888;margin-top:1px}
+.step{margin-left:auto;display:flex;align-items:center;border:1px solid #e5e5e5;border-radius:10px;height:32px}
+.step b{width:28px;text-align:center;color:#555;font-size:16px;font-weight:500}
+.step span{min-width:50px;text-align:center;font-size:12.5px;font-weight:700;border-left:1px solid #eee;border-right:1px solid #eee;line-height:30px}
+.sug{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:10.5px;font-weight:700;color:#7e22ce;background:#f3e8ff;border-radius:999px;padding:2px 7px}
+.sug.dn{color:#9a3412;background:#ffedd5}
+.trash{color:#bbb;width:22px;display:flex;justify-content:center}
+.sect{font-size:11px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px 2px;display:flex;align-items:center;gap:5px}
+.addr{display:flex;align-items:center;gap:9px;padding:7px 14px}
+.addr .nm{font-size:13px;font-weight:600}.addr .nm small{display:block;font-size:10.5px;color:#7e22ce;font-weight:600}
+.addb{margin-left:auto;border:1.5px dashed #c084fc;color:#7e22ce;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 10px}
+.search{margin:8px 14px 0;height:40px;border-radius:12px;background:#f4f4f5;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;color:#888}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 26px;background:#fff;border-top:1px solid #eee}
+.foot .k{display:flex;justify-content:space-between;font-size:12px;color:#555;margin-bottom:8px}
+.foot .k b{color:#111}
+.note{margin-top:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.nb{background:#fff;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:1.5;color:#333}
+.nb h3{font-size:14px;margin-bottom:6px}
+</style></head><body>
+<h1>Inicio tipo calendario · Mockup v1</h1>
+<p class="sub">Propuesta para la pantalla de inicio: el calendario es la pantalla principal (Semana / Día / Mes, como Google Calendar). Al tocar una comida se abre su detalle; desde ahí se editan los ingredientes con cantidades que eliges tú, con la recomendación de la IA según tu meta.</p>
+<div class="row">
+
+<!-- 1 WEEK -->
+<div class="col"><div class="cap">Pantalla 1</div><div class="capt">Inicio · vista Semana</div><div class="capd">Rejilla horaria con cada comida como evento, color por franja. Barrita bajo cada día = % de tu meta de kcal. Línea roja = ahora. Botón + para agregar.</div>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="hdr"><div class="av">R</div><div class="month">Diciembre 2026 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></div>
+ <div class="ibtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><div class="today">Hoy</div></div>
+ <div class="seg"><span>Día</span><span>3 días</span><span class="on">Semana</span><span>Mes</span></div>
+ <div class="days" id="wdays"></div>
+ <div class="grid" id="wgrid"></div>
+ <div class="fab"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div>
+ <div class="nav" id="nav1"></div>
+</div></div>
+
+<!-- 2 MONTH -->
+<div class="col"><div class="cap">Pantalla 1b</div><div class="capt">Inicio · vista Mes</div><div class="capd">Cada día muestra sus comidas en chips de color. Al tocar un día, abajo aparece la agenda de ese día.</div>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="hdr"><div class="av">R</div><div class="month">Diciembre 2026 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></div><div class="today">Hoy</div></div>
+ <div class="seg"><span>Día</span><span>3 días</span><span>Semana</span><span class="on">Mes</span></div>
+ <div class="mgrid" id="mgrid"></div>
+ <div class="agenda"><div style="font-size:13px;font-weight:700">Domingo 13 · <span class="g">1.420 / 1.850 kcal</span></div>
+  <div class="ai"><img src="img/pan-con-palta-y-huevo.jpg"><div><div class="t1">Pan con palta y huevo</div><div class="t2">Desayuno · 8:00 · 380 kcal ✓</div></div></div>
+  <div class="ai"><img src="img/lomo-saltado.jpg"><div><div class="t1">Lomo saltado</div><div class="t2">Almuerzo · 13:00 · 640 kcal</div></div></div>
+ </div>
+ <div class="nav" id="nav2"></div>
+</div></div>
+
+<!-- 3 DETAIL -->
+<div class="col"><div class="cap">Pantalla 2</div><div class="capt">Detalle de la comida</div><div class="capd">Se abre al tocar un evento. Muestra kcal y macros de TU porción vs lo que te toca en esa comida, micronutrientes y los ingredientes.</div>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="dim"></div>
+ <div class="sheet"><div class="grab"></div>
+  <div class="hero"><img src="img/lomo-saltado.jpg"><span class="tag">Almuerzo · 13:00</span></div>
+  <div class="pad">
+   <div class="tt">Lomo saltado</div>
+   <div class="meta"><span>Dom 13 dic</span><span>·</span><span>4 porciones</span><span>·</span><span>↻ Cada domingo</span></div>
+   <div class="card"><div class="ch">Tu porción · 640 kcal <span>meta almuerzo 650</span></div>
+    <div class="mac">
+     <div><div class="lbl">Proteína</div><div class="v">34<small> / 40 g</small></div><div class="bar"><i class="pr" style="width:85%"></i></div></div>
+     <div><div class="lbl">Carbos</div><div class="v">78<small> / 72 g</small></div><div class="bar"><i class="cb" style="width:100%"></i></div></div>
+     <div><div class="lbl">Grasas</div><div class="v">21<small> / 22 g</small></div><div class="bar"><i class="ft" style="width:95%"></i></div></div>
+    </div>
+    <div class="micro"><span class="mi ok">Hierro 42%</span><span class="mi ok">Vit C 65%</span><span class="mi ok">B12 80%</span><span class="mi lo">Calcio 6%</span><span class="mi lo">Fibra 18%</span></div>
+   </div>
+   <div class="card" style="padding:8px 12px"><div class="ch" style="margin:2px 0 4px">Ingredientes (tu porción) <span class="g" style="font-weight:700">Editar ›</span></div>
+    <div class="ing"><span class="fi" style="background:#fee2e2;color:#b91c1c">R</span>Lomo de res<span class="q">130 g</span></div>
+    <div class="ing"><span class="fi" style="background:#fef9c3;color:#a16207">P</span>Papa amarilla (frita)<span class="q">120 g</span></div>
+    <div class="ing"><span class="fi" style="background:#f5f5f4;color:#57534e">A</span>Arroz blanco<span class="q">100 g</span></div>
+    <div class="ing"><span class="fi" style="background:#ffe4e6;color:#be123c">T</span>Tomate · Cebolla roja<span class="q">60 g · 50 g</span></div>
+   </div>
+   <div class="btns"><div class="btn out">✓ Ya comí</div><div class="btn aib">✦ Editar con IA</div></div>
+  </div>
+ </div>
+</div></div>
+
+<!-- 4 EDIT -->
+<div class="col"><div class="cap">Pantalla 3</div><div class="capt">Editar ingredientes + IA</div><div class="capd">Tú eliges la cantidad (−/+ o tocando el número). La IA sugiere ajustes por ingrediente y añadidos según lo que te falta. Las barras se actualizan en vivo.</div>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="ehdr"><div class="ibtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></div><div class="tt2">Lomo saltado · tu porción</div></div>
+ <div class="goal"><div class="gh">✦ Recomendación IA · Meta: bajar a 72 kg</div>
+  <p>Te faltan <b>6 g de proteína</b> y te pasas en <b>carbos</b>. Sube la carne, baja la papa y añade verduras para calcio y fibra.</p>
+  <div class="mrow"><span>Proteína</span><div class="bar"><i class="pr" style="width:85%"></i><span class="tgt" style="left:85%"></span></div><span class="num">34 → <b>40</b> g</span></div>
+  <div class="mrow"><span>Carbos</span><div class="bar"><i class="cb" style="width:100%"></i><span class="tgt" style="left:92%"></span></div><span class="num">78 → <b>70</b> g</span></div>
+  <div class="mrow"><span>Grasas</span><div class="bar"><i class="ft" style="width:95%"></i><span class="tgt" style="left:95%"></span></div><span class="num">21 → <b>21</b> g</span></div>
+ </div>
+ <div class="sect">Ingredientes</div>
+ <div class="erow"><span class="fi" style="background:#fee2e2;color:#b91c1c">R</span><div class="nm">Lomo de res<small>26 g prot · 6 g grasa</small><span class="sug">✦ 155 g · +proteína</span></div><div class="step"><b>−</b><span>130 g</span><b>+</b></div><span class="trash">🗑</span></div>
+ <div class="erow"><span class="fi" style="background:#fef9c3;color:#a16207">P</span><div class="nm">Papa amarilla<small>28 g carbos</small><span class="sug dn">✦ 80 g · −carbos</span></div><div class="step"><b>−</b><span>120 g</span><b>+</b></div><span class="trash">🗑</span></div>
+ <div class="erow"><span class="fi" style="background:#f5f5f4;color:#57534e">A</span><div class="nm">Arroz blanco<small>28 g carbos</small></div><div class="step"><b>−</b><span>100 g</span><b>+</b></div><span class="trash">🗑</span></div>
+ <div class="erow"><span class="fi" style="background:#ffe4e6;color:#be123c">T</span><div class="nm">Tomate<small>Vit C</small></div><div class="step"><b>−</b><span>60 g</span><b>+</b></div><span class="trash">🗑</span></div>
+ <div class="erow" style="opacity:.45"><span class="fi" style="background:#fef3c7;color:#b45309">S</span><div class="nm" style="text-decoration:line-through">Sillao<small>quitado · deshacer</small></div><div class="step"><b>−</b><span>0 ml</span><b>+</b></div></div>
+ <div class="sect">✦ La IA sugiere añadir</div>
+ <div class="addr"><span class="fi" style="background:#dcfce7;color:#15803d">E</span><div class="nm">Espinaca salteada · 40 g<small>+ calcio, hierro y fibra · 9 kcal</small></div><span class="addb">+ Añadir</span></div>
+ <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Añadir otro ingrediente…</div>
+ <div class="foot"><div class="k"><span>Total tu porción</span><span><s style="color:#aaa">640</s> → <b>628 kcal</b> · meta 650</span></div>
+  <div class="btns" style="margin-top:0"><div class="btn out">✦ Aplicar sugerencias</div><div class="btn pri">Guardar</div></div></div>
+</div></div>
+</div>
+
+<div class="note">
+ <div class="nb"><h3>Qué se mantiene</h3>Avisos del día (propuestas, pendientes, por vencer) pasan a un ícono de campana arriba; el Chef IA sigue al centro de la barra; la vista recuerda la última elegida (Día / 3 días / Semana / Mes).</div>
+ <div class="nb"><h3>Interacciones</h3>Deslizar ← → cambia de semana/mes · mantener presionado un evento lo mueve a otra hora/día · tocar una franja vacía crea comida ahí · pellizcar en Semana cambia a 3 días.</div>
+ <div class="nb"><h3>Pendiente de validar</h3>Hoy la base solo guarda kcal y macros por alimento; los micronutrientes (hierro, calcio, vitaminas) requieren agregar esos datos. Ver preguntas en el chat.</div>
+</div>
+
+<script>
+const IC={cal:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+fr:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v3"/></svg>',
+sp:'<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>',
+hat:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 13.9A4 4 0 1 1 8.3 6.2a4 4 0 0 1 7.4 0A4 4 0 1 1 18 13.9V21H6z"/><path d="M6 17h12"/></svg>',
+us:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg>'};
+const nav=`<div class="a">${IC.cal}Calendario</div><div>${IC.fr}Despensa</div><div><span class="chef">${IC.sp}</span><span style="color:#888;font-weight:600">Chef IA</span></div><div>${IC.hat}Recetas</div><div>${IC.us}Familia</div>`;
+nav1.innerHTML=nav;nav2.innerHTML=nav;
+// week
+const W=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],K=[96,100,88,102,94,70,77];
+wdays.innerHTML='<div></div>'+W.map((w,i)=>`<div class="dh ${i==6?'t':''}"><div class="w">${w}</div><div class="n">${7+i}</div><div class="kb"><i style="width:${Math.min(K[i],100)}%;${K[i]>100?'background:#d97706':''}"></i></div></div>`).join('');
+const H0=7,PX=39;let g='';
+for(let h=H0;h<=21;h++){const y=(h-H0)*PX;g+=`<div class="hr" style="top:${y}px"></div><div class="hl" style="top:${y}px">${h}:00</div>`}
+const menus=[
+['Avena con leche','','Lomo saltado','','Sopa criolla'],
+['Pan con palta','Fruta','Ají de gallina','Yogur','Tallarines verdes'],
+['Quinua con manzana','','Pollo saltado','Galletas','Caldo de gallina'],
+['Panqueques','Fruta','Arroz con pollo','','Sudado de pescado'],
+['Avena con leche','','Seco de res','Yogur','Menestrón'],
+['Huevos con tocino','','Pollo a la brasa','','Locro de zapallo'],
+['Pan con palta y huevo','','Lomo saltado','Fruta','Tallarines rojos']];
+const SL=[['b',8,0.75,'8:00'],['s1',10.5,0.5,'10:30'],['l',13,1,'13:00'],['s2',16.5,0.5,'16:30'],['d',19.5,1,'19:30']];
+let cols='<div></div>';
+menus.forEach((m,i)=>{let c='';m.forEach((n,j)=>{if(!n)return;const[cls,t,dur,lab]=SL[j];const done=i<6||(i==6&&j==0);
+ c+=`<div class="ev ${cls} ${done?'done':''}" style="top:${(t-H0)*PX+1}px;height:${dur*PX-2}px">${done?'✓ ':''}${n}${dur>=0.75?`<small>${lab}</small>`:''}</div>`});
+ if(i==6)c+=`<div class="now" style="top:${(11.7-H0)*PX}px"></div>`;
+ cols+=`<div class="colm ${i==6?'t':''}">${c}</div>`});
+wgrid.innerHTML=g+cols;wgrid.style.gridTemplateRows='546px';
+// month
+let mg=W.map(w=>`<div class="mw">${w.slice(0,1)}</div>`).join('');
+const pool=[['b','Avena'],['l','Lomo saltado'],['d','Sopa criolla'],['b','Pan c/ palta'],['l','Ají de gallina'],['d','Tallarines'],['l','Arroz c/ pollo'],['d','Menestrón'],['l','Seco de res'],['b','Quinua'],['l','Pollo brasa'],['d','Locro']];
+for(let k=0;k<35;k++){const day=k-1;const dnum=day<0?30+day+1:day+1;const other=day<0||dnum>31;const n=other?(dnum>31?dnum-31:dnum):dnum;
+ let chips='';if(!other&&n<=20){for(let j=0;j<3;j++){const p=pool[(n*3+j)%pool.length];chips+=`<div class="chip ${p[0]}">${p[1]}</div>`}}
+ else if(!other&&n<=27&&n%2){const p=pool[n%pool.length];chips=`<div class="chip ${p[0]}" style="opacity:.6">${p[1]}</div>`}
+ mg+=`<div class="mc ${other?'o':''} ${n==13&&!other?'t':''}"><div class="n">${n}</div>${chips}</div>`}
+mgrid.innerHTML=mg;
+document.querySelectorAll('#mgrid .mc').forEach(e=>e.style.height='74px');
+</script></body></html>
