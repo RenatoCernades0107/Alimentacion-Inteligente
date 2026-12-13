@@ -18,7 +18,7 @@ PWA para gestionar el inventario de comida de la familia y planificar sus comida
 | `src/app/api/meals/[id]/portions/` | Tabla de porciones de una comida (se pide al abrirla) |
 | `supabase/tests/` | Pruebas de permisos (RLS + funciones) en SQL: `body_rls.sql`, `recipes_rls.sql`, `chef_drafts_rls.sql`, `chef_shares_rls.sql` (se corren igual: sobre una base desechable con migraciones y seed aplicados) |
 | `supabase/migrations/` | Esquema, RLS (permisos padres/hijos) y funciones |
-| `supabase/data/` | Catálogo de alimentos, sus kcal (`nutrition.mjs`) y recetas (Perú / USA) → `node scripts/build-seed.mjs` genera `supabase/seed.sql` |
+| `supabase/data/` | Catálogo de alimentos, sus kcal y macros (`nutrition.mjs`), vitaminas y minerales (`micros.mjs`) y recetas (Perú / USA) → `node scripts/build-seed.mjs` genera `supabase/seed.sql` |
 | `messages/` | Textos en español e inglés |
 
 ## Peso, metas y calorías
@@ -50,6 +50,8 @@ Pestaña central con una interfaz de chat al estilo ChatGPT para armar planes de
 **Búsqueda web:** con `TAVILY_API_KEY`, el Chef puede llamar la herramienta `buscar_web` (tool calling, `completeJsonWithTools` en `src/lib/ai.ts`) para dudas de nutrición o salud. La restricción no depende solo del prompt: la búsqueda solo consulta una lista cerrada de sitios de salud y alimentación (OMS, OPS, FAO, MINSA/INS, NIH, CDC, Harvard, Mayo Clinic…; `HEALTH_DOMAINS` en `src/lib/web-search.ts`), rechaza consultas que no son de alimentación o salud y descarta resultados de otros sitios. Las fuentes que se muestran son solo URLs que de verdad devolvió la búsqueda.
 
 **Macros:** proteína, carbohidratos y grasa por 100 g de cada alimento del catálogo (`macros` en `supabase/data/nutrition.mjs`, mismas fuentes que las kcal y también aproximados). Los de una receta se calculan de sus ingredientes al leerla (`macrosPerServing`), así que también funcionan para recetas propias.
+
+**Vitaminas y minerales:** fibra, calcio, hierro, magnesio, potasio, sodio, zinc y vitaminas A (µg RAE), C, D, B12 y folato (µg DFE) por 100 g de cada alimento del catálogo en `supabase/data/micros.mjs` (se guardan en `foods.micros_100g`). Salen de la misma fila de USDA FoodData Central SR Legacy que las kcal y, para los alimentos peruanos, de las Tablas Peruanas de Composición de Alimentos 2017 o de estimados a mano; también son aproximados. Las metas diarias son las DRI de las National Academies (`src/lib/micros.ts`). Los alimentos propios de la familia quedan sin dato (`null`).
 
 **Fotos de platos:** una receta sin foto (por ejemplo, una receta propia) la pide al mostrarse; el servidor la genera una sola vez con el modelo de imágenes de InferHub, la guarda en el bucket público `dish-images` y la anota en la receta (con la service role).
 

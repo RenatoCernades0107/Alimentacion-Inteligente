@@ -6,7 +6,7 @@
  *   No hay metas para menores de 12 meses (lactancia / fórmula).
  * - Metas de macros: reparto de las kcal del día dentro de los rangos AMDR, más proteína si la meta es
  *   bajar de peso.
- * Sin imports en tiempo de ejecución (solo tipos), igual que nutrition.ts.
+ * En tiempo de ejecución solo importa `toGrams` de nutrition.ts (sin imports de servidor).
  */
 import { toGrams, type NutritionItem } from "./nutrition";
 import type { Macros } from "./nutrition";
