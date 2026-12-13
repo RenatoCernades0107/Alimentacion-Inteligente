@@ -352,6 +352,37 @@
     "chefCtaTitle": "Arma este día con el Chef IA",
     "chefCtaBody": "Elige platos según tu objetivo, con fotos y macros."
   },
+  "agenda": {
+    "views": {
+      "day": "Día",
+      "3days": "3 días",
+      "week": "Semana",
+      "month": "Mes"
+    },
+    "viewLabel": "Vista del calendario",
+    "prevPeriod": "Anterior",
+    "nextPeriod": "Siguiente",
+    "pickDate": "Elegir fecha",
+    "mealLabel": "{name}, {slot} a las {time}",
+    "proposedLabel": "propuesta",
+    "completedLabel": "completada",
+    "chefShort": "Chef IA",
+    "chefDay": "Armar este día con el Chef IA",
+    "kcalOf": "{total} / {target} kcal",
+    "goalProgress": "{percent} % de tu meta de kcal",
+    "openDay": "Ver día",
+    "noMeals": "Sin comidas",
+    "more": "+{count}",
+    "moved": "Comida movida",
+    "changeTime": "Cambiar hora",
+    "changeTimeHint": "También puedes mantenerla presionada y arrastrarla a otra hora o a otro día.",
+    "time": "Hora",
+    "slotDefault": "Volver a la hora de la franja ({time})",
+    "alerts": "Avisos",
+    "alertsCount": "{count, plural, =0 {Sin avisos} one {# aviso} other {# avisos}}",
+    "alertsEmpty": "Todo al día: no hay avisos pendientes.",
+    "now": "Ahora"
+  },
   "mealItems": {
     "title": "Ingredientes",
     "edit": "Editar",
@@ -571,7 +602,10 @@
     "language": "Idioma",
     "notifications": "Notificaciones",
     "signOut": "Cerrar sesión",
-    "familyName": "Nombre de la familia"
+    "familyName": "Nombre de la familia",
+    "slotTimes": "Horas de las comidas",
+    "slotTimesHint": "Hora a la que aparece cada comida en el calendario. Cada comida se puede mover a otra hora.",
+    "saveTimes": "Guardar horas"
   },
   "avatar": {
     "choose": "Elige tu avatar",

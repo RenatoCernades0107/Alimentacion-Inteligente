@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession, requireMember, requireParent } from "@/lib/session";
 import { isAvatarId } from "@/lib/avatars";
-import type { Role } from "@/lib/types";
+import { ALL_SLOTS } from "@/lib/meals";
+import { normalizeTime } from "@/lib/meal-times";
+import type { MealSlot, Role } from "@/lib/types";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
@@ -58,11 +60,24 @@ export async function setLocale(locale: "es" | "en") {
   revalidatePath("/", "layout");
 }
 
-export async function updateFamilySettings(input: { name?: string; meals_per_day?: number }) {
+export async function updateFamilySettings(input: { name?: string; meals_per_day?: number; slot_times?: Partial<Record<MealSlot, string>> }) {
   const { supabase, family } = await requireParent();
   const patch: Record<string, unknown> = {};
   if (input.name?.trim()) patch.name = input.name.trim().slice(0, 60);
   if (input.meals_per_day && [3, 4, 5].includes(input.meals_per_day)) patch.meals_per_day = input.meals_per_day;
+  if (input.slot_times && typeof input.slot_times === "object") {
+    // Hora por defecto de cada franja; solo franjas conocidas con hora válida ("HH:MM").
+    const times: Partial<Record<MealSlot, string>> = {};
+    for (const slot of ALL_SLOTS) {
+      const raw = input.slot_times[slot];
+      if (raw === undefined) continue;
+      const time = normalizeTime(raw);
+      if (!time) throw new Error("invalid");
+      times[slot] = time;
+    }
+    patch.slot_times = times;
+  }
+  if (!Object.keys(patch).length) return;
   const { error } = await supabase.from("families").update(patch).eq("id", family.id);
   if (error) throw new Error(error.message);
   revalidatePath("/", "layout");

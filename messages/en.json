@@ -352,6 +352,37 @@
     "chefCtaTitle": "Plan this day with the AI Chef",
     "chefCtaBody": "Pick dishes for your goal, with photos and macros."
   },
+  "agenda": {
+    "views": {
+      "day": "Day",
+      "3days": "3 days",
+      "week": "Week",
+      "month": "Month"
+    },
+    "viewLabel": "Calendar view",
+    "prevPeriod": "Previous",
+    "nextPeriod": "Next",
+    "pickDate": "Pick a date",
+    "mealLabel": "{name}, {slot} at {time}",
+    "proposedLabel": "proposed",
+    "completedLabel": "done",
+    "chefShort": "AI Chef",
+    "chefDay": "Plan this day with the AI Chef",
+    "kcalOf": "{total} / {target} kcal",
+    "goalProgress": "{percent}% of your kcal goal",
+    "openDay": "Open day",
+    "noMeals": "No meals",
+    "more": "+{count}",
+    "moved": "Meal moved",
+    "changeTime": "Change time",
+    "changeTimeHint": "You can also press and hold it, then drag it to another time or day.",
+    "time": "Time",
+    "slotDefault": "Back to the slot's time ({time})",
+    "alerts": "Alerts",
+    "alertsCount": "{count, plural, =0 {No alerts} one {# alert} other {# alerts}}",
+    "alertsEmpty": "All caught up: nothing pending.",
+    "now": "Now"
+  },
   "mealItems": {
     "title": "Ingredients",
     "edit": "Edit",
@@ -571,7 +602,10 @@
     "language": "Language",
     "notifications": "Notifications",
     "signOut": "Sign out",
-    "familyName": "Family name"
+    "familyName": "Family name",
+    "slotTimes": "Meal times",
+    "slotTimesHint": "When each meal shows up in the calendar. Any meal can still be moved to another time.",
+    "saveTimes": "Save times"
   },
   "avatar": {
     "choose": "Choose your avatar",

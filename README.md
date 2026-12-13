@@ -8,7 +8,8 @@ PWA para gestionar el inventario de comida de la familia y planificar sus comida
 
 | Ruta | Qué hay |
 | --- | --- |
-| `src/app/(app)/` | Pantallas: Calendario (inicio, con los avisos del día), Alimentos, Chef IA, Recetas, Familia y `weight/[id]` (peso, meta y calorías de cada integrante) |
+| `src/app/(app)/` | Pantallas: Calendario (inicio, ver abajo), Alimentos, Chef IA, Recetas, Familia y `weight/[id]` (peso, meta y calorías de cada integrante) |
+| `src/components/agenda/`, `src/lib/agenda-layout.ts` | Calendario del inicio: vistas, rejilla horaria, vista Mes y la lógica pura de rangos y solapamientos |
 | `src/app/actions/` | Server actions (inventario, comidas, familia, push) |
 | `src/app/api/off/` | Proxy a Open Food Facts (búsqueda y código de barras) |
 | `src/app/api/cron/daily/` | Recordatorios diarios (vencimientos, días sin comidas, comidas sin completar) |
@@ -33,6 +34,10 @@ Cada integrante (con cuenta o **sin cuenta**, como un bebé) tiene una ficha en 
 - **Límites:** las kcal de los alimentos son **aproximadas** (ver abajo); no hay modo embarazo/lactancia; solo unidades métricas (kg, cm). Es orientativo y no reemplaza a un nutricionista ni a un médico.
 
 Pruebas: `npm test` (fórmulas, porciones, datos de nutrición, traducciones) y `supabase/tests/body_rls.sql` (permisos; ver el encabezado del archivo, corre sobre una base desechable con migraciones y seed aplicados).
+
+## Calendario (inicio)
+
+Estilo Google Calendar, con vistas **Día / 3 días / Semana / Mes** (por defecto 3 días; se recuerda la última elegida en una cookie y la URL lleva `?date=` y `?view=`). En Día / 3 días / Semana cada comida es un bloque en una rejilla de 24 h, del color de su franja, con línea roja de la hora actual y una barrita bajo cada día con el % de la meta de kcal de quien mira; en Semana los nombres se cortan con "…". Las propuestas de los hijos van con borde punteado y las completadas con ✓ y atenuadas. En Mes cada día muestra chips por comida y al tocarlo aparece su agenda abajo. Se desliza ← → para cambiar de periodo, "+" agrega una comida y tocar un hueco vacío la crea en ese día, en la franja más cercana y a esa hora. Los padres **mantienen presionada** una comida (~0,4 s) y la **arrastran** a otra hora (cada 15 min) u otro día; si la sueltan sin moverla pueden escribir la hora. Cada franja tiene una hora por defecto que se cambia en Familia → Ajustes (`families.slot_times`) y cada comida puede tener la suya (`meals.time`, o `meal_series.time` para toda la recurrencia). Los avisos (propuestas, comidas sin marcar, alimentos por vencer) están detrás de la campana del encabezado.
 
 ## Chef IA
 
