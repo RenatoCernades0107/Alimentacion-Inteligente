@@ -1156,5 +1156,74 @@
     "discardBody": "Los cambios en los ingredientes no se han guardado.",
     "discard": "Descartar",
     "keepEditing": "Seguir editando"
+  },
+  "planReview": {
+    "button": "Opinión IA",
+    "buttonLabel": "¿Qué opina la IA de mi plan?",
+    "title": "¿Qué opina la IA de tu plan?",
+    "description": "Una opinión honesta de las comidas planificadas, según la meta de cada uno.",
+    "rangeLabel": "Qué días revisar",
+    "ranges": {
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "week": "Esta semana",
+      "next7": "Próximos 7 días"
+    },
+    "analyze": "Analizar mi plan",
+    "reanalyze": "Volver a analizar",
+    "analyzing": "Analizando tu plan…",
+    "analyzingHint": "Revisando calorías, macros, verduras y variedad de cada día",
+    "empty": "No hay comidas planificadas en estos días. Agrega algunas y vuelve a pedir la opinión.",
+    "errors": {
+      "no_ai": "La IA no está disponible en este momento.",
+      "rate_limited": "Pediste muchas revisiones seguidas. Espera unos minutos y vuelve a intentarlo.",
+      "failed": "No se pudo analizar el plan. Inténtalo de nuevo.",
+      "unauthorized": "Tu sesión expiró. Vuelve a entrar.",
+      "invalid": "No se pudo analizar el plan. Inténtalo de nuevo."
+    },
+    "gradeLabel": "Nota {grade}",
+    "good": "Lo bueno",
+    "problems": "Lo que hay que mejorar",
+    "people": "Por persona",
+    "you": "Tú",
+    "days": "Día a día",
+    "recommendations": "Recomendaciones",
+    "priority": {
+      "high": "Alta",
+      "medium": "Media",
+      "low": "Baja"
+    },
+    "priorityLabel": "Prioridad {level}",
+    "goToDay": "Ver el día",
+    "avgDay": "Promedio por día planificado",
+    "kcal": "Calorías",
+    "protein": "Proteína",
+    "carbs": "Carbohidratos",
+    "fat": "Grasa",
+    "vegFruit": "Verduras y frutas",
+    "ofTarget": "{value} de {target}",
+    "noTarget": "Sin meta de calorías: faltan sus datos en Peso.",
+    "risks": "Riesgos",
+    "tips": "Qué cambiar",
+    "microsUnknown": "Todavía no hay datos de vitaminas y minerales de estas comidas.",
+    "microStatus": {
+      "ok": "bien",
+      "low": "bajo",
+      "over": "se pasa",
+      "unknown": "sin datos suficientes"
+    },
+    "missingMeals": "{count, plural, one {Falta # comida} other {Faltan # comidas}}",
+    "proposedNote": "{count, plural, one {# propuesta sin aprobar no cuenta} other {# propuestas sin aprobar no cuentan}} en las cifras.",
+    "disclaimer": "Es orientativo: no reemplaza a un nutricionista ni a un médico.",
+    "followUp": {
+      "title": "Pregúntale sobre tu plan",
+      "placeholder": "Ej. ¿Qué pongo en la cena del martes?",
+      "send": "Enviar",
+      "error": "No se pudo responder. Inténtalo de nuevo.",
+      "ai": "IA",
+      "s1": "¿Qué cambio primero?",
+      "s2": "Dame una alternativa más ligera",
+      "s3": "¿Cómo subo la proteína?"
+    }
   }
 }
