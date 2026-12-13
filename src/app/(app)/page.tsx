@@ -13,6 +13,7 @@ import { PushCard } from "@/components/family/push-card";
 import { AgendaView } from "@/components/agenda/agenda-view";
 import { DownloadPlan } from "@/components/meals/download-plan";
 import { HomeAlerts } from "@/components/home/home-alerts";
+import { PlanReviewButton } from "@/components/plan-review/plan-review-button";
 import type { InventoryItem, Meal } from "@/lib/types";
 import type { RecipeOption } from "@/components/meals/meal-drawer";
 
@@ -21,6 +22,9 @@ import type { RecipeOption } from "@/components/meals/meal-drawer";
  * por vencer) quedan detrás de la campana del encabezado. `?view=` elige la vista; si no viene, la última
  * usada (cookie) o 3 días.
  */
+// Las server actions de esta página llaman a la IA (recomendar ingredientes): hasta 60 s.
+export const maxDuration = 60;
+
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { date: dateParam, view: viewParam } = await searchParams;
   const { supabase, family, profile, isParent, user } = await requireMember();
@@ -77,6 +81,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         }
         actions={
           <>
+            {/* En la cabecera solo el icono: el texto queda para lectores de pantalla. */}
+            <PlanReviewButton date={date} className="w-9 justify-center px-0 [&>span]:sr-only" />
             <HomeAlerts
               today={today}
               isParent={isParent}

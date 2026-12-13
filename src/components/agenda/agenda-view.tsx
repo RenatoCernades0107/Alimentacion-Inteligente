@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useOptimistic, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
+import { useOptimistic, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { enUS, es } from "react-day-picker/locale";
@@ -47,7 +47,6 @@ type Move = { meal: Meal; date: string; time: string | null };
 type OptimisticMove = Move & { scope: Scope };
 
 /** Toque en un hueco vacío: la comida que se cree ahí toma esa hora (MealDrawer no maneja horas). */
-type PendingTap = { date: string; slot: MealSlot; time: string; known: Set<string>; until: number };
 
 /**
  * Inicio tipo Google Calendar: vistas Día / 3 días / Semana (rejilla horaria) y Mes. Se navega con
@@ -92,7 +91,6 @@ export function AgendaView({
   const [askScope, setAskScope] = useState<Move | null>(null);
   const [timeFor, setTimeFor] = useState<Meal | null>(null);
   const [timeValue, setTimeValue] = useState("");
-  const pendingTap = useRef<PendingTap | null>(null);
 
   const [shown, applyMove] = useOptimistic(meals, (state: Meal[], mv: OptimisticMove) =>
     state.map((m) => {
@@ -111,31 +109,10 @@ export function AgendaView({
     startNav(() => router.push(`/?date=${d}&view=${v}`, { scroll: false }));
   }
 
-  // La comida creada tras tocar un hueco vacío toma la hora tocada (si no es la de su franja).
-  useEffect(() => {
-    const p = pendingTap.current;
-    if (!p) return;
-    if (Date.now() > p.until) {
-      pendingTap.current = null;
-      return;
-    }
-    const created = meals.find((m) => m.date === p.date && m.slot === p.slot && !p.known.has(m.id) && !normalizeTime(m.time));
-    if (!created) return;
-    pendingTap.current = null;
-    setMealTime(created.id, p.time, created.series_id ? "series" : "one").catch(() => toast.error(tc("error")));
-  }, [meals, tc]);
-
   function openDraft(d: string, slot: MealSlot, minutes?: number) {
-    pendingTap.current = null;
-    if (minutes !== undefined && isParent) {
-      const time = fromMinutes(minutes);
-      if (time !== slotTimes[slot]) {
-        pendingTap.current = {
-          date: d, slot, time, known: new Set(meals.filter((m) => m.date === d).map((m) => m.id)), until: Date.now() + 10 * 60_000,
-        };
-      }
-    }
-    setDraft({ date: d, slot });
+    // Al tocar un hueco vacío, la comida nueva toma la hora tocada (si no es la de su franja).
+    const time = minutes !== undefined ? fromMinutes(minutes) : null;
+    setDraft({ date: d, slot, time: time && time !== slotTimes[slot] ? time : null });
   }
 
   function addFromFab() {
@@ -313,8 +290,6 @@ export function AgendaView({
         draft={draft}
         onClose={() => {
           setDraft(null);
-          // Se espera un poco a que llegue la comida creada (ver PendingTap).
-          if (pendingTap.current) pendingTap.current.until = Math.min(pendingTap.current.until, Date.now() + 15_000);
         }}
         recipes={recipes}
         slots={slots}
