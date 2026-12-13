@@ -1058,5 +1058,34 @@
     "shareText": "Mira el plan de comidas que armé con el Chef IA",
     "needsSave": "Para compartir, el borrador tiene que estar guardado en la nube y ahora no se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar"
+  },
+  "micros": {
+    "title": "Vitaminas y minerales",
+    "fiber": "Fibra",
+    "calcium": "Calcio",
+    "iron": "Hierro",
+    "magnesium": "Magnesio",
+    "potassium": "Potasio",
+    "sodium": "Sodio",
+    "zinc": "Zinc",
+    "vit_a": "Vitamina A",
+    "vit_c": "Vitamina C",
+    "vit_d": "Vitamina D",
+    "vit_b12": "Vitamina B12",
+    "folate": "Folato",
+    "short": {
+      "fiber": "Fibra",
+      "calcium": "Calcio",
+      "iron": "Hierro",
+      "magnesium": "Magnesio",
+      "potassium": "Potasio",
+      "sodium": "Sodio",
+      "zinc": "Zinc",
+      "vit_a": "Vit A",
+      "vit_c": "Vit C",
+      "vit_d": "Vit D",
+      "vit_b12": "B12",
+      "folate": "Folato"
+    }
   }
 }

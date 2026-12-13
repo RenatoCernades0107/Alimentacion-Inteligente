@@ -1058,5 +1058,34 @@
     "shareText": "Check out the meal plan I made with Chef AI",
     "needsSave": "To share, the draft must be saved to the cloud, and it couldn't be saved right now. Check your connection and try again.",
     "retry": "Retry"
+  },
+  "micros": {
+    "title": "Vitamins & minerals",
+    "fiber": "Fiber",
+    "calcium": "Calcium",
+    "iron": "Iron",
+    "magnesium": "Magnesium",
+    "potassium": "Potassium",
+    "sodium": "Sodium",
+    "zinc": "Zinc",
+    "vit_a": "Vitamin A",
+    "vit_c": "Vitamin C",
+    "vit_d": "Vitamin D",
+    "vit_b12": "Vitamin B12",
+    "folate": "Folate",
+    "short": {
+      "fiber": "Fiber",
+      "calcium": "Calcium",
+      "iron": "Iron",
+      "magnesium": "Magnesium",
+      "potassium": "Potassium",
+      "sodium": "Sodium",
+      "zinc": "Zinc",
+      "vit_a": "Vit A",
+      "vit_c": "Vit C",
+      "vit_d": "Vit D",
+      "vit_b12": "B12",
+      "folate": "Folate"
+    }
   }
 }
