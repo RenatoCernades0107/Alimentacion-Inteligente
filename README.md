@@ -16,6 +16,7 @@ PWA para gestionar el inventario de comida de la familia y planificar sus comida
 | `src/lib/chef*.ts`, `src/components/chef/` | Chef IA: lógica del planificador (`chef.ts`), llamada a la IA (`chef-ai.ts`), borradores (`chef-drafts.ts`), búsqueda web (`web-search.ts`) y pantallas |
 | `src/app/api/recipes/[id]/image/` | Genera con IA la foto de una receta que no tiene (`src/lib/dish-image.ts`) |
 | `src/app/api/meals/[id]/portions/` | Tabla de porciones de una comida (se pide al abrirla) |
+| `src/lib/plan-review*.ts`, `src/app/api/plan-review/`, `src/components/plan-review/` | "Opinión IA": revisión honesta del plan de comidas (ver abajo) |
 | `supabase/tests/` | Pruebas de permisos (RLS + funciones) en SQL: `body_rls.sql`, `recipes_rls.sql`, `chef_drafts_rls.sql`, `chef_shares_rls.sql` (se corren igual: sobre una base desechable con migraciones y seed aplicados) |
 | `supabase/migrations/` | Esquema, RLS (permisos padres/hijos) y funciones |
 | `supabase/data/` | Catálogo de alimentos, sus kcal (`nutrition.mjs`) y recetas (Perú / USA) → `node scripts/build-seed.mjs` genera `supabase/seed.sql` |
@@ -52,6 +53,15 @@ Pestaña central con una interfaz de chat al estilo ChatGPT para armar planes de
 **Macros:** proteína, carbohidratos y grasa por 100 g de cada alimento del catálogo (`macros` en `supabase/data/nutrition.mjs`, mismas fuentes que las kcal y también aproximados). Los de una receta se calculan de sus ingredientes al leerla (`macrosPerServing`), así que también funcionan para recetas propias.
 
 **Fotos de platos:** una receta sin foto (por ejemplo, una receta propia) la pide al mostrarse; el servidor la genera una sola vez con el modelo de imágenes de InferHub, la guarda en el bucket público `dish-images` y la anota en la receta (con la service role).
+
+## Opinión IA del plan
+
+Botón **"Opinión IA"** (`<PlanReviewButton date={date} />`, `src/components/plan-review/plan-review-button.tsx`): abre un panel donde se elige qué revisar (hoy, mañana, la semana del día que se ve o los próximos 7 días) y, solo al tocar **"Analizar mi plan"**, la IA da su opinión sincera del plan: una **nota de A a E** con su porqué, lo bueno, lo que está mal (con día, comida, persona y cifra), una sección por persona frente a **su** meta (con barras de kcal, macros, verduras y micros), los días con problemas y recomendaciones priorizadas y accionables (con link al día). Después se le pueden hacer **preguntas de seguimiento** (respuesta en vivo). Nada se guarda: la conversación vive en el cliente.
+
+- **La app hace las cuentas, no la IA** (`src/lib/plan-review.ts`, con pruebas): carga las comidas planificadas y hechas del rango (las propuestas van aparte, las canceladas no) con sus ingredientes efectivos (misma prioridad que `loadMealItems`, en pocas consultas), y calcula por día y por persona las kcal de **su porción**, macros frente a `macroTargets`, micros frente a `microTargets`, verdura y fruta (referencia OMS), sodio, comidas faltantes, platos repetidos, frituras, ultraprocesados y aceite por porción. Lo que no tiene dato (por ejemplo `foods.micros_100g` vacío) queda como desconocido, **nunca como 0**. El modelo recibe ese resumen ya calculado y su respuesta (JSON) se valida con zod (`sanitizeReview`).
+- **Honestidad:** el prompt pide franqueza sin halagos ni consejos genéricos, cada crítica con su dato, sin diagnósticos ni suplementos, y un aviso de que es orientativo. A un menor (o a quien no se le conoce la edad) **nunca** se le recomienda bajar de peso.
+- **Privacidad:** al modelo y al cliente solo llegan datos derivados (kcal y metas de macros/micros, tramo de edad). La dirección de la meta (bajar/mantener/subir) va solo para quien mira y "crecimiento" para los menores; de otro adulto solo sus kcal y unas metas de macros calculadas **sin** su meta. Nunca pesos, estaturas ni metas en kg. Un hijo solo ve su propia sección y comentarios generales de la familia.
+- **Costo:** límite por usuario (6 revisiones y 20 preguntas cada 10 min, en memoria de la instancia); sin comidas en el rango no se llama a la IA; sin `INFERHUB_API_KEY` el panel avisa que la IA no está disponible.
 
 ## Levantar en local
 

@@ -1087,5 +1087,74 @@
       "vit_b12": "B12",
       "folate": "Folate"
     }
+  },
+  "planReview": {
+    "button": "AI review",
+    "buttonLabel": "What does the AI think of my plan?",
+    "title": "What does the AI think of your plan?",
+    "description": "An honest opinion of the planned meals, based on each person's goal.",
+    "rangeLabel": "Days to review",
+    "ranges": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "week": "This week",
+      "next7": "Next 7 days"
+    },
+    "analyze": "Analyze my plan",
+    "reanalyze": "Analyze again",
+    "analyzing": "Analyzing your plan…",
+    "analyzingHint": "Checking calories, macros, vegetables and variety for each day",
+    "empty": "There are no planned meals on these days. Add some and ask again.",
+    "errors": {
+      "no_ai": "The AI isn't available right now.",
+      "rate_limited": "You asked for many reviews in a row. Wait a few minutes and try again.",
+      "failed": "Couldn't analyze the plan. Please try again.",
+      "unauthorized": "Your session expired. Please sign in again.",
+      "invalid": "Couldn't analyze the plan. Please try again."
+    },
+    "gradeLabel": "Grade {grade}",
+    "good": "What's good",
+    "problems": "What needs work",
+    "people": "Per person",
+    "you": "You",
+    "days": "Day by day",
+    "recommendations": "Recommendations",
+    "priority": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "priorityLabel": "{level} priority",
+    "goToDay": "Go to day",
+    "avgDay": "Average per planned day",
+    "kcal": "Calories",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "vegFruit": "Vegetables & fruit",
+    "ofTarget": "{value} of {target}",
+    "noTarget": "No calorie target: their details in Weight are missing.",
+    "risks": "Risks",
+    "tips": "What to change",
+    "microsUnknown": "There's no vitamin and mineral data for these meals yet.",
+    "microStatus": {
+      "ok": "good",
+      "low": "low",
+      "over": "too high",
+      "unknown": "not enough data"
+    },
+    "missingMeals": "{count, plural, one {# meal missing} other {# meals missing}}",
+    "proposedNote": "{count, plural, one {# unapproved proposal isn't} other {# unapproved proposals aren't}} counted in the numbers.",
+    "disclaimer": "This is for guidance only: it doesn't replace a dietitian or a doctor.",
+    "followUp": {
+      "title": "Ask about your plan",
+      "placeholder": "E.g. What should I have for dinner on Tuesday?",
+      "send": "Send",
+      "error": "Couldn't answer. Please try again.",
+      "ai": "AI",
+      "s1": "What should I change first?",
+      "s2": "Give me a lighter alternative",
+      "s3": "How do I get more protein?"
+    }
   }
 }
