@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { convert } from "./units";
+import { parseMicros } from "./micros";
 import type { Food, Unit } from "./types";
 
 /** Ingrediente de una comida concreta (de la receta o editado por la familia). */
@@ -8,13 +9,13 @@ export type MealItem = {
   quantity: number | null;
   unit: Unit | null;
   optional: boolean;
-  food: Pick<Food, "id" | "name_es" | "name_en" | "emoji" | "image_url" | "default_unit" | "category" | "kcal_100g" | "g_per_unit" | "g_per_ml" | "protein_100g" | "carbs_100g" | "fat_100g">;
+  food: Pick<Food, "id" | "name_es" | "name_en" | "emoji" | "image_url" | "default_unit" | "category" | "kcal_100g" | "g_per_unit" | "g_per_ml" | "protein_100g" | "carbs_100g" | "fat_100g" | "micros_100g">;
 };
 
 /** De dónde salen los ingredientes: la receta, la comida editada o la recurrencia editada. */
 export type MealItemsSource = "recipe" | "meal" | "series" | "none";
 
-const FOOD_COLS = "food:foods(id, name_es, name_en, emoji, image_url, default_unit, category, kcal_100g, g_per_unit, g_per_ml, protein_100g, carbs_100g, fat_100g)";
+const FOOD_COLS = "food:foods(id, name_es, name_en, emoji, image_url, default_unit, category, kcal_100g, g_per_unit, g_per_ml, protein_100g, carbs_100g, fat_100g, micros_100g)";
 const ITEM_COLS = `food_id, quantity, unit, optional, ${FOOD_COLS}`;
 
 type MealRow = {
@@ -63,7 +64,8 @@ export async function loadMealItems(supabase: SupabaseClient, mealId: string): P
 }
 
 function clean(rows: unknown): MealItem[] {
-  return ((rows ?? []) as MealItem[]).filter((r) => r.food);
+  // Los micros vienen como jsonb: solo claves conocidas con números (o null = sin dato).
+  return ((rows ?? []) as MealItem[]).filter((r) => r.food).map((r) => ({ ...r, food: { ...r.food, micros_100g: parseMicros(r.food.micros_100g) } }));
 }
 
 type StockRow = { food_id: string | null; quantity: number; unit: Unit };
