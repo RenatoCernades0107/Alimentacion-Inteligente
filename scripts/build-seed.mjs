@@ -4,6 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { foods } from "../supabase/data/foods.mjs";
 import { recipes } from "../supabase/data/recipes.mjs";
 import { macros, nutrition } from "../supabase/data/nutrition.mjs";
+import { micros } from "../supabase/data/micros.mjs";
 import { kcalPerServing } from "../src/lib/nutrition.ts";
 
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replaceAll("'", "''")}'`);
@@ -13,6 +14,8 @@ const img = (name) => (name ? `https://www.themealdb.com/images/ingredients/${en
 
 const foodByKey = new Map(foods.map((f) => [f[0], f]));
 const errors = [];
+// Todo alimento del catálogo debe tener sus micros (supabase/data/micros.mjs).
+for (const [key] of foods) if (!micros[key]) errors.push(`${key}: faltan los micros en supabase/data/micros.mjs`);
 
 // Nutrición del alimento: [kcal por 100 g, gramos por unidad, gramos por ml] y macros por 100 g. Los
 // alimentos que usan las recetas deben tenerla (si no, las kcal de la receta quedarían incompletas).
@@ -28,18 +31,19 @@ const num = (v) => (v === null || v === undefined ? "null" : String(v));
 
 let sql = "-- Generado por scripts/build-seed.mjs. No editar a mano.\n\n";
 
-sql += "insert into foods (key, name_es, name_en, category, emoji, image_url, shelf_life_days, default_unit, aliases, kcal_100g, g_per_unit, g_per_ml, protein_100g, carbs_100g, fat_100g) values\n";
+sql += "insert into foods (key, name_es, name_en, category, emoji, image_url, shelf_life_days, default_unit, aliases, kcal_100g, g_per_unit, g_per_ml, protein_100g, carbs_100g, fat_100g, micros_100g) values\n";
 sql += foods
   .map(([key, es, en, cat, emoji, mealdb, days, unit, aliases]) => {
     const n = nutritionOf(key);
-    return `  (${q(key)}, ${q(es)}, ${q(en)}, ${q(cat)}, ${q(emoji)}, ${q(img(mealdb))}, ${days}, ${q(unit)}, ${arr(aliases)}, ${num(n.kcal_100g)}, ${num(n.g_per_unit)}, ${num(n.g_per_ml ?? 1)}, ${num(n.protein_100g)}, ${num(n.carbs_100g)}, ${num(n.fat_100g)})`;
+    return `  (${q(key)}, ${q(es)}, ${q(en)}, ${q(cat)}, ${q(emoji)}, ${q(img(mealdb))}, ${days}, ${q(unit)}, ${arr(aliases)}, ${num(n.kcal_100g)}, ${num(n.g_per_unit)}, ${num(n.g_per_ml ?? 1)}, ${num(n.protein_100g)}, ${num(n.carbs_100g)}, ${num(n.fat_100g)}, ${micros[key] ? `${q(JSON.stringify(micros[key]))}::jsonb` : "null"})`;
   })
   .join(",\n");
 sql += "\non conflict (key) do update set name_es = excluded.name_es, name_en = excluded.name_en, category = excluded.category,\n";
 sql += "  emoji = excluded.emoji, image_url = excluded.image_url, shelf_life_days = excluded.shelf_life_days,\n";
 sql += "  default_unit = excluded.default_unit, aliases = excluded.aliases,\n";
 sql += "  kcal_100g = excluded.kcal_100g, g_per_unit = excluded.g_per_unit, g_per_ml = excluded.g_per_ml,\n";
-sql += "  protein_100g = excluded.protein_100g, carbs_100g = excluded.carbs_100g, fat_100g = excluded.fat_100g;\n\n";
+sql += "  protein_100g = excluded.protein_100g, carbs_100g = excluded.carbs_100g, fat_100g = excluded.fat_100g,\n";
+sql += "  micros_100g = excluded.micros_100g;\n\n";
 
 for (const r of recipes) {
   // kcal por porción: suma de los ingredientes obligatorios (en la unidad por defecto de cada alimento).

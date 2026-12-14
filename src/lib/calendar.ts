@@ -28,6 +28,7 @@ export async function materializeSeries(familyId: string, until: string) {
           recipe_id: s.recipe_id,
           title: s.title,
           kcal_per_serving: s.kcal_per_serving ?? null,
+          time: s.time ?? null,
           series_id: s.id,
           status: "planned",
         })),

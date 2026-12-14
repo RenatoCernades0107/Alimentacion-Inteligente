@@ -31,6 +31,8 @@ export type MealDraft = {
   recurrence?: Recurrence | null;
   /** kcal por porción ingresadas a mano (comidas sin receta). */
   kcalPerServing?: number | null;
+  /** Hora propia ("HH:MM") de una comida nueva; null = la de su franja. */
+  time?: string | null;
 };
 
 export function MealDrawer({
@@ -96,7 +98,8 @@ function MealForm({
     start(async () => {
       try {
         if (isEdit) await updateMeal(draft.id!, input, scope);
-        else await addMeal(input);
+        // La hora tocada en el calendario solo vale si no se cambió de franja.
+        else await addMeal({ ...input, time: slot === draft.slot ? (draft.time ?? null) : null });
         toast.success(isParent ? tc("saved") : t("proposalSent"));
         onClose();
       } catch {

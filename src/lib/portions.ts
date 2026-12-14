@@ -1,5 +1,7 @@
 import { portionFor, slotShare, suggestedScale, type Macros, type Portion } from "./nutrition";
 import type { MealSlot } from "./types";
+import type { Micros } from "./micros";
+import type { ViewerTargets } from "./meal-editor";
 
 export type TargetState = "ok" | "incomplete" | "infant";
 
@@ -53,6 +55,18 @@ export type PortionsData = {
   /** Multiplicador que alcanza para todos; null si no aplica o ya coincide con el actual. */
   suggestedScale: number | null;
   rows: PortionRow[];
+};
+
+/** Respuesta de GET /api/meals/[id]/portions. */
+export type MealPortionsResponse = PortionsData & {
+  /** Micros de una porción estándar con los datos que haya; null sin receta o sin kcal. */
+  microsPerServing: Micros | null;
+  /** Ingredientes obligatorios sin datos de micros (si > 0 los valores son un mínimo). */
+  microsMissing: number;
+  /** Metas de quien mira para esta comida (nunca las de otros integrantes). */
+  viewer: ViewerTargets | null;
+  /** Hora efectiva de la comida ("HH:MM"): la suya o la de su franja en la familia. */
+  time: string;
 };
 
 /** Reparte una comida entre los integrantes según la meta diaria de cada uno. */

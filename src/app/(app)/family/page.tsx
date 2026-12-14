@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { requireMember } from "@/lib/session";
 import { todayIn } from "@/lib/dates";
+import { slotTimes } from "@/lib/meal-times";
 import { PageHeader, Section } from "@/components/page-header";
 import { InviteCard } from "@/components/family/invite-card";
 import { PushCard } from "@/components/family/push-card";
@@ -85,6 +86,7 @@ export default async function FamilyPage() {
           familyName={family.name}
           mealsPerDay={family.meals_per_day}
           locale={profile.locale}
+          slotTimes={slotTimes(family.slot_times)}
         />
       </Section>
     </>
