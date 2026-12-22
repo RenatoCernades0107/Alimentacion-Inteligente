@@ -1,4 +1,4 @@
-import type { Country, InventoryItem, Recipe } from "./types";
+import type { InventoryItem, Recipe } from "./types";
 import { daysBetween } from "./dates";
 
 export type SuggestionMode = "have" | "any";
@@ -22,7 +22,7 @@ export type Suggestion = {
 export function suggest(
   recipes: Recipe[],
   inventory: InventoryItem[],
-  opts: { mode: SuggestionMode; countries: Country[]; mealType?: string; today: string },
+  opts: { mode: SuggestionMode; mealType?: string; today: string },
 ): Suggestion[] {
   const available = new Map<string, number | null>(); // food_id → días para vencer (el más próximo)
   for (const item of inventory) {
@@ -36,7 +36,6 @@ export function suggest(
 
   const results: Suggestion[] = [];
   for (const recipe of recipes) {
-    if (!opts.countries.includes(recipe.country)) continue;
     if (opts.mealType && !recipe.meal_types.includes(opts.mealType)) continue;
 
     const ingredients = recipe.recipe_ingredients ?? [];

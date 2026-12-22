@@ -7,7 +7,7 @@ Ver [specs.md](specs.md) para los requerimientos y [README.md](README.md) para l
 - **Productos empaquetados + imágenes + código de barras (resto):** Open Food Facts (gratis, sin API key).
 - **Insumos genéricos con imagen:** catálogo propio de 284 alimentos (es/en) con imágenes de TheMealDB y emoji de respaldo.
 - **Vida útil estimada de genéricos:** días según USDA FoodKeeper.
-- **Recetas:** 57 recetas propias (28 Perú / 29 USA) con ingredientes mapeados al catálogo y link a la receta original.
+- **Recetas:** 90 recetas propias (61 Perú / 29 USA, estas últimas desactivadas) con ingredientes mapeados al catálogo.
 
 ## 0. Setup
 - [x] Proyecto Next.js 16 + git

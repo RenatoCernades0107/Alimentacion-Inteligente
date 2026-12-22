@@ -8,6 +8,7 @@
  * Lo usa src/lib/plan-review-server.ts (carga de datos y llamadas a la IA).
  */
 import { z } from "zod";
+import { FRIED_FOODS, isFriedName, isFruit, isVeg } from "./dish-traits";
 import { addDays, isValidDate, parseDate, startOfWeek } from "./dates";
 import { kcalPerServing, macrosPerServing, slotShare, portionFor, toGrams, type Macros } from "./nutrition";
 import { MICROS, macroTargets, microTargets, microsPerServing, type MicroFood, type MicroKey, type Micros } from "./micros";
@@ -129,20 +130,11 @@ const ULTRA = new Set([
   "bacon", "ham", "cold_cuts", "pate", "sausage", "chorizo", "instant_soup", "cereal", "cereal_bar", "hazelnut_spread",
   "mayonnaise", "ketchup", "bbq_sauce", "dressing", "margarine", "pastries", "cake", "panettone", "condensed_milk", "pudding",
 ]);
-const FRIED_FOODS = new Set(["french_fries", "breaded_chicken", "chips", "frozen_snacks"]);
-const FRIED_NAME = /\b(frit[oa]s?|fried|apanad[oa]s?|breaded|chicharr[oó]n(es)?|crispy|tempura|broaster|fries)\b/i;
 const OILS = new Set(["vegetable_oil", "olive_oil", "lard", "butter", "margarine"]);
 const ADDED_SUGAR = new Set(["sugar", "panela", "honey", "maple_syrup", "condensed_milk", "dulce_de_leche", "jam"]);
-/** Verduras que en realidad son almidón (cuentan como "papa/arroz", no como verdura). */
-const STARCHY = new Set(["potato", "yellow_potato", "sweet_potato", "yuca", "olluco", "corn"]);
-/** Frutas que se usan como condimento (jugo de limón) o son casi pura grasa. */
-const NOT_FRUIT = new Set(["lime", "lemon", "coconut"]);
 
 /** Una porción con más aceite que esto se marca. */
 export const HIGH_OIL_G = 15;
-
-const isVeg = (f: ReviewFood) => f.category === "produce" && !STARCHY.has(f.key ?? "");
-const isFruit = (f: ReviewFood) => (f.category === "fruit" && !NOT_FRUIT.has(f.key ?? "")) || f.key === "fruit_pulp";
 
 export type MealFacts = {
   id: string;
@@ -185,7 +177,7 @@ export function mealFacts(m: ReviewMeal, locale: "es" | "en"): MealFacts {
   };
   const mandatory = m.items.filter((i) => !i.optional);
   const ultra = [...new Set(mandatory.filter((i) => ULTRA.has(i.food.key ?? "")).map((i) => (locale === "en" ? i.food.name_en : i.food.name_es)))];
-  const fried = FRIED_NAME.test(m.name_es) || FRIED_NAME.test(m.name_en) || mandatory.some((i) => FRIED_FOODS.has(i.food.key ?? ""));
+  const fried = isFriedName(m.name_es) || isFriedName(m.name_en) || mandatory.some((i) => FRIED_FOODS.has(i.food.key ?? ""));
 
   if (!m.servings || !m.items.length) {
     const kcal = m.kcalManual && m.kcalManual > 0 ? m.kcalManual : null;

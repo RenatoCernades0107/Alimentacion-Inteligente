@@ -56,7 +56,6 @@ export function RecipeForm({
 }) {
   const t = useTranslations("myRecipes");
   const tm = useTranslations("mealTypes");
-  const tc = useTranslations("countries");
   const tu = useTranslations("units");
   const tcm = useTranslations("common");
   const locale = useLocale();
@@ -70,7 +69,6 @@ export function RecipeForm({
   const [mealTypes, setMealTypes] = useState<RecipeMealType[]>(initial.mealTypes);
   const [servings, setServings] = useState(initial.servings);
   const [time, setTime] = useState(initial.timeMinutes);
-  const [country, setCountry] = useState<Country>(initial.country);
   const [sourceUrl, setSourceUrl] = useState(initial.sourceUrl);
   const [ingredients, setIngredients] = useState<IngredientRow[]>(initial.ingredients);
   const [steps, setSteps] = useState<string[]>(initial.steps.length ? initial.steps : [""]);
@@ -110,7 +108,7 @@ export function RecipeForm({
       mealTypes,
       servings: servingsValue!,
       timeMinutes: toNumber(time),
-      country,
+      country: initial.country,
       sourceUrl,
       // Sin cantidad = "al gusto": no lleva unidad.
       ingredients: ingredients.map((r) => {
@@ -217,22 +215,6 @@ export function RecipeForm({
           <div className="space-y-2">
             <Label htmlFor="r-time">{t("fieldTime")}</Label>
             <Input id="r-time" type="number" inputMode="numeric" min={1} max={1440} step={1} value={time} onChange={(e) => setTime(e.target.value)} className="h-10" />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label>{t("fieldCountry")}</Label>
-          <div className="grid grid-cols-2 gap-2">
-            {(["PE", "US"] as const).map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-pressed={country === c}
-                onClick={() => setCountry(c)}
-                className={cn("h-10 rounded-lg border text-sm", country === c ? "border-primary bg-primary/10 font-medium" : "bg-background text-muted-foreground")}
-              >
-                {c === "PE" ? "🇵🇪" : "🇺🇸"} {tc(c)}
-              </button>
-            ))}
           </div>
         </div>
       </section>

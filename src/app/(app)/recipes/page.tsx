@@ -4,12 +4,12 @@ import { Plus } from "lucide-react";
 import { requireMember } from "@/lib/session";
 import { todayIn } from "@/lib/dates";
 import { suggest, type SuggestionMode } from "@/lib/suggestions";
-import { loadFavoriteIds, loadMemberNames, loadRecipesAndInventory, parseCountries } from "@/lib/recipes";
+import { loadFavoriteIds, loadMemberNames, loadRecipesAndInventory } from "@/lib/recipes";
 import { PageHeader } from "@/components/page-header";
 import { RecipeCard, type RecipeOwner } from "@/components/recipes/recipe-card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { Country, Recipe } from "@/lib/types";
+import type { Recipe } from "@/lib/types";
 
 const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"] as const;
 const TABS = ["all", "mine", "favorites"] as const;
@@ -18,14 +18,12 @@ type Tab = (typeof TABS)[number];
 export default async function RecipesPage({ searchParams }: PageProps<"/recipes">) {
   const sp = await searchParams;
   const mode: SuggestionMode = sp.mode === "have" ? "have" : "any";
-  const countries = parseCountries(sp.country);
   const mealType = MEAL_TYPES.find((m) => m === sp.type);
   const tab: Tab = TABS.find((x) => x === sp.tab) ?? "all";
 
   const { supabase, family, user } = await requireMember();
   const t = await getTranslations("recipes");
   const tm = await getTranslations("myRecipes");
-  const tc = await getTranslations("countries");
   const tmt = await getTranslations("mealTypes");
   const locale = await getLocale();
 
@@ -35,21 +33,17 @@ export default async function RecipesPage({ searchParams }: PageProps<"/recipes"
     loadMemberNames(supabase, family.id),
   ]);
 
-  // Los filtros de país y comida y el modo "con lo que tengo" aplican dentro de cada pestaña.
+  // El filtro de comida y el modo "con lo que tengo" aplican dentro de cada pestaña.
   const mine = recipes.filter((r) => r.created_by === user.id);
   const favs = recipes.filter((r) => favorites.has(r.id));
   const inTab: Recipe[] = tab === "mine" ? mine : tab === "favorites" ? favs : recipes;
-  const results = suggest(inTab, inventory, { mode, countries, mealType, today: todayIn(family.timezone) });
+  const results = suggest(inTab, inventory, { mode, mealType, today: todayIn(family.timezone) });
 
   const href = (patch: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
-    const next = { tab: tab === "all" ? undefined : tab, mode, country: countries.join(","), type: mealType, ...patch };
+    const next = { tab: tab === "all" ? undefined : tab, mode, type: mealType, ...patch };
     for (const [k, v] of Object.entries(next)) if (v) params.set(k, v);
     return `/recipes?${params}`;
-  };
-  const toggleCountry = (c: Country) => {
-    const set = countries.includes(c) ? countries.filter((x) => x !== c) : [...countries, c];
-    return href({ country: (set.length ? set : [c]).join(",") });
   };
 
   const ownerOf = (r: Recipe): RecipeOwner => {
@@ -103,12 +97,6 @@ export default async function RecipesPage({ searchParams }: PageProps<"/recipes"
       </div>
 
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
-        {(["PE", "US"] as const).map((c) => (
-          <Chip key={c} href={toggleCountry(c)} active={countries.includes(c)}>
-            {c === "PE" ? "🇵🇪" : "🇺🇸"} {tc(c)}
-          </Chip>
-        ))}
-        <span className="mx-1 w-px shrink-0 bg-border" />
         <Chip href={href({ type: undefined })} active={!mealType}>{t("allMeals")}</Chip>
         {MEAL_TYPES.map((m) => (
           <Chip key={m} href={href({ type: m })} active={mealType === m}>{tmt(m)}</Chip>

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { requireMember } from "@/lib/session";
 import { materializeSeries } from "@/lib/calendar";
+import { isActiveRecipe } from "@/lib/recipe-catalog";
 import { addDays, isValidDate, startOfWeek, todayIn } from "@/lib/dates";
 import { DEFAULT_VIEW, parseView, VIEW_COOKIE, viewRange } from "@/lib/agenda-layout";
 import { slotTimes } from "@/lib/meal-times";
@@ -68,7 +69,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         timeZone={family.timezone}
         meals={(meals ?? []) as Meal[]}
         mealDates={mealDates}
-        recipes={(recipes ?? []) as RecipeOption[]}
+        recipes={(recipes ?? []).filter(isActiveRecipe) as RecipeOption[]}
         slots={slots}
         slotTimes={slotTimes(family.slot_times)}
         isParent={isParent}

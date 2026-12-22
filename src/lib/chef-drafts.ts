@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { isValidDate } from "@/lib/dates";
-import { GOALS, MAX_CUSTOM, PREFS, SCOPES, migrateDraft, type DraftData, type DraftMeta } from "@/lib/chef";
+import { GOALS, MAX_CUSTOM, PREFS, SCOPES, migrateDraft, type DraftData, type DraftMeta, type Pref } from "@/lib/chef";
 
 /** Cuántos borradores se muestran (los más recientes). */
 export const MAX_DRAFTS = 60;
@@ -10,6 +10,12 @@ export const MAX_DRAFTS = 60;
 const Uuid = z.string().uuid();
 const Key = z.string().regex(/^\d{4}-\d{2}-\d{2}\|[a-z_]+$/);
 const SourceSchema = z.object({ title: z.string().max(200), url: z.string().url().max(600) });
+
+/** Preferencias del plan. Las que ya no existen (ej. "american" en borradores viejos) se ignoran. */
+export const PrefListSchema = z
+  .array(z.string().max(40))
+  .max(20)
+  .transform((list) => PREFS.filter((p): p is Pref => list.includes(p)));
 
 const MealType = z.enum(["breakfast", "lunch", "dinner", "snack"]);
 
@@ -62,7 +68,7 @@ export const DraftDataSchema = z.object({
   prefs: z.object({
     goal: z.enum(GOALS),
     scope: z.enum(SCOPES),
-    prefs: z.array(z.enum(PREFS)).max(PREFS.length),
+    prefs: PrefListSchema,
     start: z.string().refine(isValidDate),
   }),
   liked: z.array(Uuid).max(80),

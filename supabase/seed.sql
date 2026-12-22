@@ -993,6 +993,821 @@ join foods f on f.key = v.key
 join recipes r on r.slug = 'avena-con-leche';
 
 insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'pan-con-tortilla-de-verduras', 'PE', 'Pan con tortilla de verduras', 'Vegetable omelette sandwich', 'Pan francés con tortilla de huevo, espinaca, tomate y cebolla china.', 'Crusty bread filled with a spinach, tomato and green onion omelette.', '🥪', null, array['breakfast', 'snack']::text[], 4, 15, null,
+  array['Pica la espinaca, el tomate sin pepas y la cebolla china.', 'Bate los huevos con sal y mezcla con las verduras.', 'Cuaja la tortilla a fuego medio, dándole la vuelta una vez.', 'Corta y sirve dentro del pan.']::text[], array['Chop the spinach, seeded tomato and green onion.', 'Beat the eggs with salt and mix in the vegetables.', 'Cook the omelette over medium heat, flipping once.', 'Cut and serve inside the bread.']::text[], 275, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'pan-con-tortilla-de-verduras');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('bread', 4::numeric, false),
+  ('eggs', 6::numeric, false),
+  ('spinach', 120::numeric, false),
+  ('tomato', 1::numeric, false),
+  ('green_onion', 1::numeric, false),
+  ('vegetable_oil', 0.015::numeric, false),
+  ('salt', 3::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'pan-con-tortilla-de-verduras';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'huevos-revueltos-a-la-criolla', 'PE', 'Huevos revueltos a la criolla', 'Peruvian-style scrambled eggs', 'Huevos revueltos con tomate, cebolla y ají amarillo, con pan.', 'Scrambled eggs with tomato, onion and yellow chili, served with bread.', '🍳', null, array['breakfast']::text[], 4, 15, null,
+  array['Saltea la cebolla, el ají sin venas y el tomate en cubos.', 'Agrega los huevos batidos con sal y mueve a fuego bajo.', 'Retira cuando aún estén cremosos y sirve con pan.']::text[], array['Sauté the onion, deseeded chili and diced tomato.', 'Add the salted beaten eggs and stir over low heat.', 'Remove while still creamy and serve with bread.']::text[], 315, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'huevos-revueltos-a-la-criolla');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('eggs', 8::numeric, false),
+  ('tomato', 2::numeric, false),
+  ('red_onion', 0.5::numeric, false),
+  ('aji_amarillo', 1::numeric, false),
+  ('vegetable_oil', 0.015::numeric, false),
+  ('bread', 4::numeric, false),
+  ('salt', 3::numeric, false),
+  ('cilantro', 0.25::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'huevos-revueltos-a-la-criolla';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'kiwicha-con-leche', 'PE', 'Kiwicha con leche y plátano', 'Amaranth porridge with milk and banana', 'Kiwicha cremosa con leche, canela y plátano en rodajas.', 'Creamy amaranth porridge with milk, cinnamon and sliced banana.', '🥣', null, array['breakfast', 'snack']::text[], 4, 25, null,
+  array['Hierve la kiwicha en 600 ml de agua con canela por 15 minutos.', 'Agrega la leche y la chancaca; cocina 5 minutos moviendo.', 'Sirve con el plátano en rodajas.']::text[], array['Boil the amaranth in 600 ml of water with cinnamon for 15 minutes.', 'Add the milk and panela; cook 5 minutes, stirring.', 'Serve with sliced banana.']::text[], 358, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'kiwicha-con-leche');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('kiwicha', 0.16::numeric, false),
+  ('milk', 0.8::numeric, false),
+  ('banana', 2::numeric, false),
+  ('cinnamon', 3::numeric, false),
+  ('panela', 30::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'kiwicha-con-leche';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'humitas', 'PE', 'Humitas de queso', 'Cheese humitas (fresh corn tamales)', 'Masa de choclo molido rellena de queso fresco, cocida al vapor en panca.', 'Ground fresh corn dough filled with fresh cheese and steamed in corn husks.', '🫔', null, array['breakfast', 'snack']::text[], 6, 70, null,
+  array['Desgrana los choclos, guarda las pancas y muele los granos.', 'Mezcla con la mantequilla derretida, sal y azúcar.', 'Pon masa y queso en cada panca, cierra y amarra.', 'Cocina al vapor 45 minutos.']::text[], array['Cut the corn off the cob, keep the husks and grind the kernels.', 'Mix with the melted butter, salt and sugar.', 'Place dough and cheese on each husk, fold and tie.', 'Steam for 45 minutes.']::text[], 305, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'humitas');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('corn', 6::numeric, false),
+  ('fresh_cheese', 180::numeric, false),
+  ('butter', 40::numeric, false),
+  ('sugar', 0.02::numeric, false),
+  ('anise', 2::numeric, true),
+  ('salt', 4::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'humitas';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'tacacho-con-cecina', 'PE', 'Tacacho con cecina', 'Tacacho (mashed plantain) with cecina', 'Bolas de plátano verde asado y majado, con cecina de cerdo de la selva.', 'Amazonian mashed green plantain balls with smoked cured pork.', '🍌', null, array['breakfast', 'lunch']::text[], 4, 45, null,
+  array['Asa o sancocha los plátanos verdes pelados hasta que estén suaves.', 'Májalos calientes con la manteca y sal; forma bolas.', 'Dora la cecina en sartén.', 'Sirve con cebolla en pluma y limón.']::text[], array['Grill or boil the peeled green plantains until soft.', 'Mash them hot with the lard and salt; shape into balls.', 'Brown the cecina in a pan.', 'Serve with sliced onion and lime.']::text[], 505, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'tacacho-con-cecina');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('plantain', 4::numeric, false),
+  ('lard', 25::numeric, false),
+  ('cold_cuts', 240::numeric, false),
+  ('red_onion', 1::numeric, false),
+  ('lime', 2::numeric, false),
+  ('salt', 3::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'tacacho-con-cecina';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'chapo-de-platano', 'PE', 'Chapo de plátano', 'Chapo (warm plantain drink)', 'Bebida espesa de la selva con plátano maduro, leche y canela.', 'Thick Amazonian drink of ripe plantain, milk and cinnamon.', '🥤', null, array['breakfast', 'snack']::text[], 4, 25, null,
+  array['Sancocha los plátanos maduros con canela en 500 ml de agua.', 'Licúa los plátanos con su agua y la leche.', 'Sirve tibio o frío, sin azúcar.']::text[], array['Boil the ripe plantains with cinnamon in 500 ml of water.', 'Blend them with their cooking water and the milk.', 'Serve warm or cold, with no added sugar.']::text[], 279, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'chapo-de-platano');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('plantain', 3::numeric, false),
+  ('milk', 0.6::numeric, false),
+  ('cinnamon', 3::numeric, false),
+  ('cloves', 1::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'chapo-de-platano';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'yogur-con-mango-y-aguaymanto', 'PE', 'Yogur con avena, mango y aguaymanto', 'Yogurt with oats, mango and goldenberries', 'Yogur natural con avena tostada, mango, aguaymanto y chía.', 'Plain yogurt with toasted oats, mango, goldenberries and chia.', '🥣', null, array['breakfast', 'snack']::text[], 4, 10, null,
+  array['Tuesta la avena en una sartén seca 3–4 minutos.', 'Corta el mango y parte los aguaymantos.', 'Sirve el yogur con la fruta, la avena y la chía.']::text[], array['Toast the oats in a dry pan for 3–4 minutes.', 'Dice the mango and halve the goldenberries.', 'Serve the yogurt with the fruit, oats and chia.']::text[], 329, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'yogur-con-mango-y-aguaymanto');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('yogurt', 800::numeric, false),
+  ('oats', 0.12::numeric, false),
+  ('mango', 1::numeric, false),
+  ('goldenberries', 150::numeric, false),
+  ('chia', 20::numeric, false),
+  ('honey', 20::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'yogur-con-mango-y-aguaymanto';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'batido-de-lucuma', 'PE', 'Batido de lúcuma', 'Lucuma smoothie', 'Lúcuma licuada con leche fría y un toque de canela.', 'Lucuma blended with cold milk and a touch of cinnamon.', '🥤', null, array['breakfast', 'snack']::text[], 4, 5, null,
+  array['Pela las lúcumas y retira las pepas.', 'Licúa la pulpa con la leche fría y la canela.', 'Sirve al momento.']::text[], array['Peel the lucumas and remove the seeds.', 'Blend the pulp with cold milk and cinnamon.', 'Serve right away.']::text[], 247, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'batido-de-lucuma');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('lucuma', 3::numeric, false),
+  ('milk', 1::numeric, false),
+  ('cinnamon', 1::numeric, false),
+  ('honey', 20::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'batido-de-lucuma';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'choclo-con-queso', 'PE', 'Choclo con queso', 'Corn on the cob with fresh cheese', 'Choclo sancochado con tajadas de queso fresco.', 'Boiled Andean corn with slices of fresh cheese.', '🌽', null, array['snack']::text[], 4, 25, null,
+  array['Sancocha los choclos sin sal, hasta que estén tiernos.', 'Corta el queso en tajadas.', 'Sirve caliente con el queso y ají.']::text[], array['Boil the corn without salt until tender.', 'Slice the cheese.', 'Serve hot with the cheese and chili sauce.']::text[], 304, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'choclo-con-queso');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('corn', 4::numeric, false),
+  ('fresh_cheese', 200::numeric, false),
+  ('aji_sauce', 40::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'choclo-con-queso';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'ensalada-de-frutas', 'PE', 'Ensalada de frutas con yogur', 'Fruit salad with yogurt', 'Papaya, plátano, manzana y fresas con yogur y jugo de naranja.', 'Papaya, banana, apple and strawberries with yogurt and orange juice.', '🍓', null, array['snack', 'breakfast']::text[], 4, 15, null,
+  array['Pela y corta la fruta en cubos.', 'Báñala con el jugo de naranja para que no se oscurezca.', 'Sirve con el yogur encima.']::text[], array['Peel and dice the fruit.', 'Toss with the orange juice so it does not brown.', 'Serve topped with the yogurt.']::text[], 231, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'ensalada-de-frutas');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('papaya', 1::numeric, false),
+  ('banana', 2::numeric, false),
+  ('apple', 1::numeric, false),
+  ('strawberries', 200::numeric, false),
+  ('yogurt', 400::numeric, false),
+  ('orange', 1::numeric, false),
+  ('granola', 60::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'ensalada-de-frutas';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'mazamorra-morada', 'PE', 'Mazamorra morada', 'Purple corn pudding', 'Postre de maíz morado con piña, manzana y frutas secas.', 'Purple corn pudding with pineapple, apple and dried fruit.', '🍮', null, array['snack']::text[], 8, 60, null,
+  array['Hierve 500 g de maíz morado con las cáscaras de la fruta, canela y clavo en 2 L de agua por 40 minutos y cuela.', 'Agrega la fruta en cubos, las frutas secas y el azúcar; cocina 10 minutos.', 'Disuelve la maicena en agua fría y añádela moviendo hasta espesar.', 'Termina con el jugo de limón.']::text[], array['Boil 500 g of purple corn with the fruit peels, cinnamon and cloves in 2 L of water for 40 minutes, then strain.', 'Add the diced fruit, dried fruit and sugar; cook 10 minutes.', 'Dissolve the cornstarch in cold water and stir in until thick.', 'Finish with the lime juice.']::text[], 208, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'mazamorra-morada');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('purple_corn', 0.05::numeric, false),
+  ('pineapple', 0.5::numeric, false),
+  ('apple', 2::numeric, false),
+  ('dried_fruit', 120::numeric, false),
+  ('cornstarch', 80::numeric, false),
+  ('sugar', 0.12::numeric, false),
+  ('cinnamon', 5::numeric, false),
+  ('cloves', 2::numeric, false),
+  ('lime', 2::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'mazamorra-morada';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'arroz-con-leche', 'PE', 'Arroz con leche', 'Peruvian rice pudding', 'Arroz cremoso con leche evaporada, canela y cáscara de naranja.', 'Creamy rice with evaporated milk, cinnamon and orange peel.', '🍚', null, array['snack']::text[], 6, 45, null,
+  array['Cocina el arroz en 1 L de agua con canela y cáscara de naranja hasta que reviente.', 'Agrega la leche y el azúcar.', 'Mueve a fuego bajo 15 minutos hasta que espese.']::text[], array['Cook the rice in 1 L of water with cinnamon and orange peel until very soft.', 'Add the milk and sugar.', 'Stir over low heat for 15 minutes until thick.']::text[], 265, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'arroz-con-leche');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('rice', 0.18::numeric, false),
+  ('evaporated_milk', 400::numeric, false),
+  ('sugar', 0.09::numeric, false),
+  ('cinnamon', 4::numeric, false),
+  ('raisins', 40::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'arroz-con-leche';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'escabeche-de-pescado', 'PE', 'Escabeche de pescado', 'Peruvian fish escabeche', 'Pescado dorado bajo cebolla encurtida con ají panca y vinagre, con camote.', 'Pan-seared fish under onions pickled with aji panca and vinegar, with sweet potato.', '🐟', null, array['lunch', 'dinner']::text[], 4, 40, null,
+  array['Sazona el pescado, pásalo por harina y dóralo.', 'Haz un aderezo con ajo y ají panca; agrega la cebolla y el ají en tiras gruesas.', 'Añade vinagre y orégano; cocina 3 minutos para que la cebolla quede crocante.', 'Cubre el pescado y sirve con camote sancochado.']::text[], array['Season the fish, dust with flour and sear.', 'Cook garlic and aji panca; add thickly sliced onion and chili.', 'Add vinegar and oregano; cook 3 minutes so the onion stays crisp.', 'Spoon over the fish and serve with boiled sweet potato.']::text[], 502, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'escabeche-de-pescado');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('white_fish', 0.8::numeric, false),
+  ('red_onion', 3::numeric, false),
+  ('aji_amarillo', 2::numeric, false),
+  ('aji_panca_paste', 40::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('vinegar', 100::numeric, false),
+  ('flour', 0.04::numeric, false),
+  ('vegetable_oil', 0.05::numeric, false),
+  ('sweet_potato', 0.6::numeric, false),
+  ('oregano', 2::numeric, false),
+  ('eggs', 2::numeric, true),
+  ('olives', 40::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'escabeche-de-pescado';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'pescado-a-la-chorrillana', 'PE', 'Pescado a la chorrillana', 'Fish a la chorrillana', 'Filete de pescado con salsa de cebolla, tomate y ají, y arroz.', 'Fish fillet with an onion, tomato and chili sauce, and rice.', '🐟', null, array['lunch', 'dinner']::text[], 4, 35, null,
+  array['Prepara el arroz.', 'Dora los filetes sazonados y resérvalos.', 'Saltea ajo, cebolla, ají y tomate en tiras; agrega el vinagre.', 'Cubre el pescado con la salsa y el culantro; sirve con arroz.']::text[], array['Cook the rice.', 'Sear the seasoned fillets and set aside.', 'Sauté garlic, onion, chili and tomato strips; add the vinegar.', 'Top the fish with the sauce and cilantro; serve with rice.']::text[], 574, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'pescado-a-la-chorrillana');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('white_fish', 0.8::numeric, false),
+  ('red_onion', 2::numeric, false),
+  ('tomato', 4::numeric, false),
+  ('aji_amarillo', 2::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('vinegar', 30::numeric, false),
+  ('cilantro', 0.5::numeric, false),
+  ('vegetable_oil', 0.035::numeric, false),
+  ('rice', 0.3::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'pescado-a-la-chorrillana';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'trucha-a-la-plancha', 'PE', 'Trucha a la plancha con papas y ensalada', 'Pan-seared trout with potatoes and salad', 'Trucha andina dorada, con papa sancochada y ensalada fresca.', 'Seared Andean trout with boiled potatoes and a fresh salad.', '🐟', null, array['lunch', 'dinner']::text[], 4, 30, null,
+  array['Sancocha las papas.', 'Sazona la trucha con sal, ajo y limón.', 'Dórala con un poco de aceite, 4 minutos por lado.', 'Sirve con las papas y la ensalada aliñada con limón y aceite.']::text[], array['Boil the potatoes.', 'Season the trout with salt, garlic and lime.', 'Sear in a little oil, 4 minutes per side.', 'Serve with the potatoes and a salad dressed with lime and oil.']::text[], 512, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'trucha-a-la-plancha');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('trout', 0.8::numeric, false),
+  ('potato', 0.7::numeric, false),
+  ('lettuce', 0.5::numeric, false),
+  ('tomato', 2::numeric, false),
+  ('cucumber', 1::numeric, false),
+  ('lime', 3::numeric, false),
+  ('garlic', 0.1::numeric, false),
+  ('olive_oil', 0.03::numeric, false),
+  ('salt', 5::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'trucha-a-la-plancha';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'arroz-con-mariscos', 'PE', 'Arroz con mariscos', 'Peruvian seafood rice', 'Arroz jugoso con mariscos, ají amarillo, ají panca y arvejas.', 'Moist rice with mixed seafood, yellow chili, aji panca and peas.', '🦐', null, array['lunch']::text[], 4, 45, null,
+  array['Prepara el arroz graneado.', 'Haz un aderezo con cebolla, ajo y los dos ajíes.', 'Agrega los mariscos, el pimiento y las arvejas; cocina 4 minutos.', 'Mezcla con el arroz y termina con culantro y limón.']::text[], array['Cook the rice.', 'Sauté onion, garlic and both chili pastes.', 'Add the seafood, pepper and peas; cook 4 minutes.', 'Mix with the rice and finish with cilantro and lime.']::text[], 628, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'arroz-con-mariscos');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('mixed_seafood', 700::numeric, false),
+  ('rice', 0.4::numeric, false),
+  ('red_onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('aji_amarillo_paste', 40::numeric, false),
+  ('aji_panca_paste', 20::numeric, false),
+  ('bell_pepper', 1::numeric, false),
+  ('peas', 0.15::numeric, false),
+  ('cilantro', 0.5::numeric, false),
+  ('vegetable_oil', 0.03::numeric, false),
+  ('parmesan', 30::numeric, true),
+  ('lime', 2::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'arroz-con-mariscos';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'parihuela', 'PE', 'Parihuela', 'Peruvian seafood soup', 'Sopa concentrada de pescado y mariscos con tomate y ají panca.', 'Hearty fish and seafood soup with tomato and aji panca.', '🍲', null, array['lunch', 'dinner']::text[], 4, 45, null,
+  array['Haz un aderezo con cebolla, ajo, ají panca y tomate.', 'Agrega 1,5 L de agua o caldo de pescado y hierve 15 minutos.', 'Añade el pescado en trozos y los mariscos; cocina 6–8 minutos.', 'Sirve con culantro, limón y yuca sancochada.']::text[], array['Cook onion, garlic, aji panca and tomato.', 'Add 1.5 L of water or fish stock and boil for 15 minutes.', 'Add the fish chunks and seafood; cook 6–8 minutes.', 'Serve with cilantro, lime and boiled cassava.']::text[], 453, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'parihuela');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('white_fish', 0.5::numeric, false),
+  ('mixed_seafood', 500::numeric, false),
+  ('tomato', 3::numeric, false),
+  ('red_onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('aji_panca_paste', 40::numeric, false),
+  ('cilantro', 0.5::numeric, false),
+  ('lime', 2::numeric, false),
+  ('vegetable_oil', 0.025::numeric, false),
+  ('yuca', 0.4::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'parihuela';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'chilcano-de-pescado', 'PE', 'Chilcano de pescado', 'Light Peruvian fish broth', 'Caldo ligero de pescado con kion, papa, limón y culantro.', 'Light fish broth with ginger, potato, lime and cilantro.', '🍲', null, array['dinner', 'lunch']::text[], 4, 30, null,
+  array['Hierve 1,5 L de agua con cebolla, kion, ajo y apio por 10 minutos.', 'Agrega las papas en rodajas y cocina hasta que estén tiernas.', 'Añade el pescado y cocina 6 minutos sin que hierva fuerte.', 'Sirve con limón, culantro y cebolla china.']::text[], array['Boil 1.5 L of water with onion, ginger, garlic and celery for 10 minutes.', 'Add the sliced potatoes and cook until tender.', 'Add the fish and simmer gently for 6 minutes.', 'Serve with lime, cilantro and green onion.']::text[], 276, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'chilcano-de-pescado');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('white_fish', 0.7::numeric, false),
+  ('potato', 0.5::numeric, false),
+  ('onion', 1::numeric, false),
+  ('ginger', 20::numeric, false),
+  ('garlic', 0.1::numeric, false),
+  ('celery', 1::numeric, false),
+  ('lime', 3::numeric, false),
+  ('cilantro', 0.5::numeric, false),
+  ('green_onion', 1::numeric, false),
+  ('salt', 6::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'chilcano-de-pescado';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'causa-de-atun', 'PE', 'Causa de atún', 'Tuna causa', 'Papa amarilla con ají y limón, rellena de atún, palta y tomate.', 'Yellow potato with chili and lime, filled with tuna, avocado and tomato.', '🥔', null, array['lunch', 'dinner']::text[], 4, 40, null,
+  array['Sancocha las papas y prénsalas calientes.', 'Mezcla con ají, limón, aceite y sal.', 'Une el atún escurrido con cebolla picada y mayonesa.', 'Arma capas de papa, atún, palta, tomate y papa.']::text[], array['Boil the potatoes and mash while hot.', 'Mix with chili paste, lime, oil and salt.', 'Combine the drained tuna with chopped onion and mayonnaise.', 'Layer potato, tuna, avocado, tomato and potato.']::text[], 672, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'causa-de-atun');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('yellow_potato', 1::numeric, false),
+  ('aji_amarillo_paste', 50::numeric, false),
+  ('lime', 4::numeric, false),
+  ('tuna_can', 3::numeric, false),
+  ('mayonnaise', 50::numeric, false),
+  ('avocado', 1::numeric, false),
+  ('tomato', 1::numeric, false),
+  ('red_onion', 0.5::numeric, false),
+  ('vegetable_oil', 0.02::numeric, false),
+  ('lettuce', 0.25::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'causa-de-atun';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'lentejas-guisadas', 'PE', 'Lentejas guisadas con arroz y huevo', 'Peruvian stewed lentils with rice and egg', 'Lentejas con aderezo criollo y zanahoria, arroz, huevo y sarza de cebolla.', 'Creole-style lentils with carrot, rice, egg and onion salsa.', '🫘', null, array['lunch', 'dinner']::text[], 4, 50, null,
+  array['Haz un aderezo con cebolla, ajo, tomate y comino.', 'Agrega las lentejas, la zanahoria, el laurel y agua; cocina 35 minutos.', 'Prepara el arroz y los huevos sancochados o a la plancha.', 'Sirve con sarza de cebolla y limón (la vitamina C ayuda a absorber el hierro).']::text[], array['Sauté onion, garlic, tomato and cumin.', 'Add the lentils, carrot, bay leaf and water; cook 35 minutes.', 'Cook the rice and boil or pan-cook the eggs.', 'Serve with onion and lime salsa (vitamin C helps absorb the iron).']::text[], 694, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'lentejas-guisadas');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('lentils', 0.32::numeric, false),
+  ('rice', 0.24::numeric, false),
+  ('eggs', 4::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('tomato', 2::numeric, false),
+  ('carrot', 1::numeric, false),
+  ('cumin', 2::numeric, false),
+  ('bay_leaf', 1::numeric, false),
+  ('vegetable_oil', 0.03::numeric, false),
+  ('red_onion', 1::numeric, false),
+  ('lime', 2::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'lentejas-guisadas';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'pallares-guisados', 'PE', 'Pallares guisados con arroz', 'Stewed Peruvian lima beans with rice', 'Pallares cremosos con ají amarillo, queso fresco y arroz.', 'Creamy lima beans with yellow chili, fresh cheese and rice.', '🫘', null, array['lunch']::text[], 4, 90, null,
+  array['Remoja los pallares la noche anterior y pélalos si quieres.', 'Haz un aderezo con cebolla, ajo y ají amarillo.', 'Agrega los pallares y agua; cocina hasta que estén cremosos.', 'Termina con queso fresco y orégano; sirve con arroz y sarza de cebolla.']::text[], array['Soak the beans overnight and peel them if you like.', 'Sauté onion, garlic and yellow chili paste.', 'Add the beans and water; cook until creamy.', 'Finish with fresh cheese and oregano; serve with rice and onion salsa.']::text[], 692, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'pallares-guisados');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('lima_beans', 0.36::numeric, false),
+  ('rice', 0.24::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('aji_amarillo_paste', 40::numeric, false),
+  ('fresh_cheese', 80::numeric, false),
+  ('vegetable_oil', 0.03::numeric, false),
+  ('red_onion', 1::numeric, false),
+  ('lime', 2::numeric, false),
+  ('oregano', 1::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'pallares-guisados';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'garbanzos-con-espinaca', 'PE', 'Garbanzos guisados con espinaca', 'Stewed chickpeas with spinach', 'Guiso casero de garbanzos con espinaca, tomate y arroz.', 'Home-style chickpea stew with spinach, tomato and rice.', '🫘', null, array['lunch', 'dinner']::text[], 4, 45, null,
+  array['Remoja los garbanzos la noche anterior y cocínalos hasta que estén suaves.', 'Haz un aderezo con cebolla, ajo, ají panca, comino y tomate.', 'Agrega los garbanzos con un poco de su caldo y cocina 15 minutos.', 'Añade la espinaca al final y sirve con arroz.']::text[], array['Soak the chickpeas overnight and cook until soft.', 'Sauté onion, garlic, aji panca, cumin and tomato.', 'Add the chickpeas with some of their broth and simmer 15 minutes.', 'Stir in the spinach at the end and serve with rice.']::text[], 604, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'garbanzos-con-espinaca');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('chickpeas', 0.32::numeric, false),
+  ('spinach', 300::numeric, false),
+  ('tomato', 3::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('aji_panca_paste', 20::numeric, false),
+  ('cumin', 2::numeric, false),
+  ('vegetable_oil', 0.03::numeric, false),
+  ('rice', 0.2::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'garbanzos-con-espinaca';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'quinua-atamalada', 'PE', 'Quinua atamalada', 'Creamy Peruvian quinoa', 'Guiso cremoso de quinua con ají amarillo, queso fresco y arvejas.', 'Creamy quinoa stew with yellow chili, fresh cheese and peas.', '🌾', null, array['lunch', 'dinner']::text[], 4, 40, null,
+  array['Lava la quinua hasta que el agua salga clara y cocínala en 1 L de agua.', 'Haz un aderezo con cebolla, ajo y ají amarillo.', 'Mezcla con la quinua, las arvejas y la zanahoria; cocina 10 minutos.', 'Agrega la leche y el queso en cubos y sirve cremosa.']::text[], array['Rinse the quinoa until the water runs clear and cook in 1 L of water.', 'Sauté onion, garlic and yellow chili paste.', 'Mix with the quinoa, peas and carrot; cook 10 minutes.', 'Add the milk and diced cheese and serve creamy.']::text[], 628, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'quinua-atamalada');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('quinoa', 0.32::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('aji_amarillo_paste', 60::numeric, false),
+  ('evaporated_milk', 150::numeric, false),
+  ('fresh_cheese', 200::numeric, false),
+  ('peas', 0.2::numeric, false),
+  ('carrot', 1::numeric, false),
+  ('huacatay', 0.25::numeric, true),
+  ('vegetable_oil', 0.025::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'quinua-atamalada';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'solterito-arequipeno', 'PE', 'Solterito arequipeño', 'Solterito (Arequipa fava bean salad)', 'Ensalada fría de habas, choclo, queso fresco, tomate y aceitunas.', 'Cold salad of fava beans, corn, fresh cheese, tomato and olives.', '🥗', null, array['lunch', 'dinner', 'snack']::text[], 4, 25, null,
+  array['Sancocha las habas y el choclo por separado; pela y desgrana.', 'Corta el queso, el tomate, la cebolla y el rocoto en cubos pequeños.', 'Mezcla todo con aceitunas y perejil.', 'Aliña con vinagre, aceite, sal y pimienta.']::text[], array['Boil the fava beans and corn separately; peel and cut off the kernels.', 'Dice the cheese, tomato, onion and rocoto.', 'Mix everything with olives and parsley.', 'Dress with vinegar, oil, salt and pepper.']::text[], 451, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'solterito-arequipeno');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('fava_beans', 0.4::numeric, false),
+  ('corn', 2::numeric, false),
+  ('fresh_cheese', 250::numeric, false),
+  ('tomato', 3::numeric, false),
+  ('red_onion', 1::numeric, false),
+  ('olives', 60::numeric, false),
+  ('rocoto', 0.5::numeric, false),
+  ('parsley', 0.5::numeric, false),
+  ('vinegar', 30::numeric, false),
+  ('olive_oil', 0.03::numeric, false),
+  ('potato', 0.4::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'solterito-arequipeno';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'olluquito-con-carne', 'PE', 'Olluquito con carne', 'Ulluco and beef stew', 'Olluco en juliana guisado con carne de res y ají panca, con arroz.', 'Julienned ulluco stewed with beef and aji panca, with rice.', '🥘', null, array['lunch', 'dinner']::text[], 4, 45, null,
+  array['Lava los ollucos y córtalos en juliana.', 'Dora la carne en tiras pequeñas y retírala.', 'Haz un aderezo con cebolla, ajo, ají panca y comino; agrega el olluco y cocina tapado 20 minutos en su jugo.', 'Devuelve la carne, añade perejil y sirve con arroz.']::text[], array['Wash the ullucos and julienne them.', 'Brown the beef in small strips and set aside.', 'Sauté onion, garlic, aji panca and cumin; add the ulluco and cook covered 20 minutes in its own juice.', 'Return the beef, add parsley and serve with rice.']::text[], 668, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'olluquito-con-carne');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('olluco', 1::numeric, false),
+  ('beef_steak', 0.4::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('aji_panca_paste', 30::numeric, false),
+  ('cumin', 2::numeric, false),
+  ('parsley', 0.5::numeric, false),
+  ('vegetable_oil', 0.03::numeric, false),
+  ('rice', 0.28::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'olluquito-con-carne';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'rocoto-relleno', 'PE', 'Rocoto relleno', 'Stuffed rocoto peppers', 'Rocotos rellenos de carne, maní y pasas, gratinados con queso.', 'Rocoto peppers stuffed with beef, peanuts and raisins, baked with cheese.', '🌶️', null, array['lunch']::text[], 4, 75, null,
+  array['Quita venas y pepas a los rocotos y hiérvelos 3 veces con agua, sal y azúcar para bajar el picor.', 'Guisa la carne con cebolla, ajo, ají panca, maní y pasas.', 'Rellena los rocotos y cúbrelos con queso y la mezcla de huevo y leche.', 'Hornea a 180 °C por 25 minutos con las papas en rodajas.']::text[], array['Seed the rocotos and boil 3 times in water with salt and sugar to reduce the heat.', 'Cook the beef with onion, garlic, aji panca, peanuts and raisins.', 'Fill the rocotos and cover with cheese and the egg-milk mixture.', 'Bake at 350 °F for 25 minutes with the sliced potatoes.']::text[], 757, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'rocoto-relleno');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('rocoto', 8::numeric, false),
+  ('ground_beef', 0.4::numeric, false),
+  ('red_onion', 2::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('aji_panca_paste', 30::numeric, false),
+  ('peanuts', 40::numeric, false),
+  ('raisins', 30::numeric, false),
+  ('mozzarella', 120::numeric, false),
+  ('eggs', 2::numeric, false),
+  ('evaporated_milk', 150::numeric, false),
+  ('potato', 0.6::numeric, false),
+  ('vegetable_oil', 0.02::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'rocoto-relleno';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'caigua-rellena', 'PE', 'Caigua rellena', 'Stuffed caigua', 'Caiguas rellenas de carne, huevo y pasas en salsa de ají panca, con arroz.', 'Caigua stuffed with beef, egg and raisins in aji panca sauce, with rice.', '🥒', null, array['lunch', 'dinner']::text[], 4, 50, null,
+  array['Corta la punta de las caiguas y retira las pepas.', 'Guisa la carne con la mitad de la cebolla y el ajo; mezcla con huevo duro y pasas.', 'Rellena las caiguas.', 'Haz una salsa con cebolla, tomate y ají panca; cocina las caiguas tapadas 20 minutos y sirve con arroz.']::text[], array['Trim the caiguas and remove the seeds.', 'Cook the beef with half the onion and garlic; mix with boiled egg and raisins.', 'Stuff the caiguas.', 'Make a sauce with onion, tomato and aji panca; cook the caiguas covered 20 minutes and serve with rice.']::text[], 708, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'caigua-rellena');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('caigua', 8::numeric, false),
+  ('ground_beef', 0.4::numeric, false),
+  ('onion', 2::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('tomato', 2::numeric, false),
+  ('aji_panca_paste', 30::numeric, false),
+  ('eggs', 2::numeric, false),
+  ('raisins', 30::numeric, false),
+  ('vegetable_oil', 0.02::numeric, false),
+  ('rice', 0.28::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'caigua-rellena';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'juane-de-gallina', 'PE', 'Juane de gallina', 'Juane (Amazonian rice and chicken parcel)', 'Arroz con palillo, gallina, huevo y aceituna envuelto en hoja de bijao.', 'Turmeric rice with hen, egg and olive wrapped in bijao leaves.', '🍃', null, array['lunch']::text[], 6, 100, null,
+  array['Sancocha la gallina con sal y laurel; guarda el caldo.', 'Haz un aderezo con manteca, cebolla, ajo, palillo y orégano; cocina el arroz en el caldo.', 'Mezcla el arroz frío con 2 huevos batidos y culantro.', 'Pon arroz, una presa, huevo duro y aceituna en cada hoja de bijao (o plátano), amarra y hierve 40 minutos.']::text[], array['Simmer the hen with salt and bay leaf; keep the broth.', 'Cook lard, onion, garlic, turmeric and oregano; cook the rice in the broth.', 'Mix the cooled rice with 2 beaten eggs and cilantro.', 'Place rice, chicken, boiled egg and olive in each bijao (or banana) leaf, tie and boil 40 minutes.']::text[], 706, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'juane-de-gallina');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('rice', 0.45::numeric, false),
+  ('chicken', 1.2::numeric, false),
+  ('eggs', 6::numeric, false),
+  ('olives', 60::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('turmeric', 6::numeric, false),
+  ('oregano', 2::numeric, false),
+  ('cilantro', 0.5::numeric, false),
+  ('lard', 20::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'juane-de-gallina';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'arroz-tapado', 'PE', 'Arroz tapado', 'Arroz tapado (rice stuffed with beef)', 'Capas de arroz rellenas de carne molida guisada, huevo y pasas, con ensalada.', 'Layers of rice filled with stewed ground beef, egg and raisins, with salad.', '🍚', null, array['lunch', 'dinner']::text[], 4, 40, null,
+  array['Prepara el arroz graneado.', 'Guisa la carne con cebolla, ajo, tomate y ají panca.', 'Agrega huevo duro picado, pasas y aceitunas.', 'En un molde pon arroz, relleno y arroz; desmolda y sirve con ensalada.']::text[], array['Cook the rice.', 'Cook the beef with onion, garlic, tomato and aji panca.', 'Add chopped boiled egg, raisins and olives.', 'Layer rice, filling and rice in a mold; unmold and serve with salad.']::text[], 731, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'arroz-tapado');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('rice', 0.36::numeric, false),
+  ('ground_beef', 0.4::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('tomato', 2::numeric, false),
+  ('aji_panca_paste', 20::numeric, false),
+  ('eggs', 2::numeric, false),
+  ('raisins', 30::numeric, false),
+  ('olives', 40::numeric, false),
+  ('vegetable_oil', 0.015::numeric, false),
+  ('lettuce', 0.5::numeric, false),
+  ('cucumber', 1::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'arroz-tapado';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'saltado-de-vainitas', 'PE', 'Saltado de vainitas con pollo', 'Green bean and chicken stir-fry', 'Vainitas, pollo, cebolla y tomate salteados con sillao, con arroz.', 'Green beans, chicken, onion and tomato stir-fried with soy sauce, with rice.', '🫛', null, array['lunch', 'dinner']::text[], 4, 30, null,
+  array['Blanquea las vainitas cortadas 4 minutos.', 'Saltea el pollo en tiras a fuego alto y resérvalo.', 'Saltea ajo, cebolla y tomate; agrega las vainitas, el sillao y el vinagre.', 'Devuelve el pollo y sirve con arroz.']::text[], array['Blanch the cut green beans for 4 minutes.', 'Stir-fry the chicken strips over high heat and set aside.', 'Stir-fry garlic, onion and tomato; add the beans, soy sauce and vinegar.', 'Return the chicken and serve with rice.']::text[], 603, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'saltado-de-vainitas');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('green_beans', 0.5::numeric, false),
+  ('chicken_breast', 0.6::numeric, false),
+  ('red_onion', 2::numeric, false),
+  ('tomato', 3::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('soy_sauce', 45::numeric, false),
+  ('vinegar', 15::numeric, false),
+  ('vegetable_oil', 0.035::numeric, false),
+  ('rice', 0.28::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'saltado-de-vainitas';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'pollo-a-la-plancha-con-quinua', 'PE', 'Pollo a la plancha con quinua y ensalada', 'Grilled chicken with quinoa and salad', 'Pechuga con ají panca y limón, quinua graneada y ensalada con palta.', 'Chicken breast with aji panca and lime, fluffy quinoa and avocado salad.', '🍗', null, array['lunch', 'dinner']::text[], 4, 35, null,
+  array['Marina el pollo con ají panca, ajo, limón y sal.', 'Lava la quinua y cocínala 15 minutos en el doble de agua.', 'Dora el pollo 5–6 minutos por lado, hasta que no quede rosado.', 'Sirve con la quinua y la ensalada con palta.']::text[], array['Marinate the chicken with aji panca, garlic, lime and salt.', 'Rinse the quinoa and cook 15 minutes in twice its volume of water.', 'Sear the chicken 5–6 minutes per side, until no longer pink.', 'Serve with the quinoa and avocado salad.']::text[], 618, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'pollo-a-la-plancha-con-quinua');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('chicken_breast', 0.8::numeric, false),
+  ('quinoa', 0.24::numeric, false),
+  ('aji_panca_paste', 20::numeric, false),
+  ('garlic', 0.1::numeric, false),
+  ('lime', 3::numeric, false),
+  ('lettuce', 0.5::numeric, false),
+  ('tomato', 2::numeric, false),
+  ('cucumber', 1::numeric, false),
+  ('avocado', 1::numeric, false),
+  ('olive_oil', 0.025::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'pollo-a-la-plancha-con-quinua';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'dieta-de-pollo', 'PE', 'Dieta de pollo', 'Light Peruvian chicken noodle soup', 'Sopa ligera de pollo con cabello de ángel, papa y verduras.', 'Light chicken soup with angel hair, potato and vegetables.', '🍜', null, array['dinner']::text[], 4, 35, null,
+  array['Hierve el pollo con apio, poro, kion y sal en 1,8 L de agua por 20 minutos.', 'Retira y deshilacha el pollo.', 'Agrega la papa y la zanahoria en cubos; cocina 10 minutos.', 'Añade los fideos, cocina 4 minutos y devuelve el pollo.']::text[], array['Simmer the chicken with celery, leek, ginger and salt in 1.8 L of water for 20 minutes.', 'Remove and shred the chicken.', 'Add diced potato and carrot; cook 10 minutes.', 'Add the noodles, cook 4 minutes and return the chicken.']::text[], 371, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'dieta-de-pollo');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('chicken_breast', 0.5::numeric, false),
+  ('pasta', 0.12::numeric, false),
+  ('potato', 0.4::numeric, false),
+  ('carrot', 2::numeric, false),
+  ('celery', 2::numeric, false),
+  ('leek', 0.5::numeric, false),
+  ('ginger', 10::numeric, false),
+  ('lime', 2::numeric, true),
+  ('salt', 6::numeric, false)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'dieta-de-pollo';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
+  'sopa-de-quinua', 'PE', 'Sopa de quinua con verduras', 'Quinoa and vegetable soup', 'Sopa andina de quinua con zapallo, papa, habas y queso fresco.', 'Andean quinoa soup with squash, potato, fava beans and fresh cheese.', '🥣', null, array['dinner', 'lunch']::text[], 4, 40, null,
+  array['Sofríe cebolla, ajo y orégano.', 'Agrega 1,8 L de agua, la quinua lavada, la zanahoria y el apio; cocina 10 minutos.', 'Añade papa, zapallo y habas; cocina 15 minutos.', 'Sirve con el queso fresco en cubos.']::text[], array['Sauté onion, garlic and oregano.', 'Add 1.8 L of water, the rinsed quinoa, carrot and celery; cook 10 minutes.', 'Add potato, squash and fava beans; cook 15 minutes.', 'Serve with diced fresh cheese.']::text[], 487, true)
+on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,
+  description_es = excluded.description_es, description_en = excluded.description_en, emoji = excluded.emoji,
+  image_url = coalesce(excluded.image_url, recipes.image_url),
+  meal_types = excluded.meal_types, servings = excluded.servings, time_minutes = excluded.time_minutes,
+  source_url = excluded.source_url, steps_es = excluded.steps_es, steps_en = excluded.steps_en,
+  kcal_per_serving = excluded.kcal_per_serving, kcal_complete = excluded.kcal_complete;
+delete from recipe_ingredients where recipe_id = (select id from recipes where slug = 'sopa-de-quinua');
+insert into recipe_ingredients (recipe_id, food_id, quantity, unit, optional)
+select r.id, f.id, v.qty, f.default_unit, v.opt from (values
+  ('quinoa', 0.18::numeric, false),
+  ('squash', 0.3::numeric, false),
+  ('potato', 0.4::numeric, false),
+  ('carrot', 1::numeric, false),
+  ('fava_beans', 0.2::numeric, false),
+  ('celery', 1::numeric, false),
+  ('onion', 1::numeric, false),
+  ('garlic', 0.25::numeric, false),
+  ('fresh_cheese', 160::numeric, false),
+  ('vegetable_oil', 0.02::numeric, false),
+  ('oregano', 1::numeric, false),
+  ('huacatay', 0.25::numeric, true)
+) as v(key, qty, opt)
+join foods f on f.key = v.key
+join recipes r on r.slug = 'sopa-de-quinua';
+
+insert into recipes (slug, country, name_es, name_en, description_es, description_en, emoji, image_url, meal_types, servings, time_minutes, source_url, steps_es, steps_en, kcal_per_serving, kcal_complete) values (
   'pancakes', 'US', 'Pancakes', 'Pancakes', 'Panqueques esponjosos con miel de maple.', 'Fluffy pancakes with maple syrup.', '🥞', '/recipes/pancakes.jpg', array['breakfast']::text[], 4, 20, 'https://www.bbcgoodfood.com/recipes/2907669/easy-pancakes',
   array['Mezcla harina, polvo de hornear y azúcar.', 'Agrega huevos, leche y mantequilla derretida.', 'Cocina porciones en sartén caliente hasta que salgan burbujas; voltea.', 'Sirve con maple y frutas.']::text[], array['Mix flour, baking powder and sugar.', 'Add eggs, milk and melted butter.', 'Cook ladlefuls on a hot pan until bubbles form; flip.', 'Serve with maple syrup and fruit.']::text[], 339, true)
 on conflict (slug) do update set country = excluded.country, name_es = excluded.name_es, name_en = excluded.name_en,

@@ -6,6 +6,7 @@ import { weighReminders, type ReminderBody } from "@/lib/reminders";
 import { addDays, todayIn } from "@/lib/dates";
 import { suggest } from "@/lib/suggestions";
 import { RECIPE_SELECT } from "@/lib/recipes";
+import { isActiveRecipe } from "@/lib/recipe-catalog";
 import { itemName, localName, type Family, type InventoryItem, type Recipe } from "@/lib/types";
 import es from "../../../../../messages/es.json";
 import en from "../../../../../messages/en.json";
@@ -123,8 +124,8 @@ export async function GET(request: NextRequest) {
 
     if (!todayCount && (await once(`nomeals:${family.id}:${today}`))) {
       // El cliente admin ignora RLS: solo recetas del catálogo o propias de ESTA familia (nunca de otra).
-      const visible = ((recipes ?? []) as Recipe[]).filter((r) => !r.family_id || r.family_id === family.id);
-      const top = suggest(visible, items, { mode: "any", countries: ["PE", "US"], mealType: "lunch", today })[0];
+      const visible = ((recipes ?? []) as Recipe[]).filter((r) => (!r.family_id || r.family_id === family.id) && isActiveRecipe(r));
+      const top = suggest(visible, items, { mode: "any", mealType: "lunch", today })[0];
       if (top) {
         sent += await notifyFamily(family.id, (locale) => ({
           title: tr(locale)("noMealsTitle"),
