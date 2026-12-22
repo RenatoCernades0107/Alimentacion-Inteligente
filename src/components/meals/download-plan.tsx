@@ -1,17 +1,24 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { enUS, es } from "react-day-picker/locale";
 import { toast } from "sonner";
-import { Check, FileDown, LoaderCircle, Share2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, FileDown, LoaderCircle, Share2, ShoppingCart } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { addDays, fromLocal, startOfWeek, toLocal } from "@/lib/dates";
 import { MAX_PLAN_DAYS } from "@/lib/plan-pdf/shared";
+import { isPriceStore, PRICE_STORES, type PriceStore } from "@/lib/prices/pricing";
+import { STORES } from "@/lib/stores";
+import { cn } from "@/lib/utils";
+
+/** La misma clave que usa la lista de compras para recordar la cadena. */
+const STORE_KEY = "shopping-store";
 
 type Status = { kind: "idle" } | { kind: "busy" } | { kind: "ready"; file: File };
 
@@ -45,6 +52,7 @@ export function DownloadPlan({ today, date, weekStart, mealDates }: { today: str
   const [month, setMonth] = useState(() => toLocal(weekStart));
   const [withShopping, setWithShopping] = useState(true);
   const [withPlan, setWithPlan] = useState(true);
+  const [store, setStore] = useState<PriceStore | null>(null);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const request = useRef<AbortController | null>(null);
 
@@ -63,8 +71,19 @@ export function DownloadPlan({ today, date, weekStart, mealDates }: { today: str
     setSelected(week(weekStart));
     setMonth(toLocal(weekStart));
     setStatus({ kind: "idle" });
+    const saved = localStorage.getItem(STORE_KEY);
+    setStore(isPriceStore(saved) ? saved : null);
     setOpen(true);
   }
+
+  function chooseStore(next: PriceStore | null) {
+    setStore(next);
+    setStatus({ kind: "idle" });
+    if (next) localStorage.setItem(STORE_KEY, next);
+    else localStorage.removeItem(STORE_KEY);
+  }
+
+  const shoppingHref = `/shopping?${new URLSearchParams({ dates: selected.join(","), ...(store ? { store } : {}) })}`;
 
   function choose(days: string[]) {
     setSelected(days);
@@ -88,6 +107,7 @@ export function DownloadPlan({ today, date, weekStart, mealDates }: { today: str
     setStatus({ kind: "busy" });
     try {
       const params = new URLSearchParams({ dates: selected.join(","), shopping: withShopping ? "1" : "0", plan: withPlan ? "1" : "0" });
+      if (withShopping && store) params.set("store", store);
       const res = await fetch(`/api/plan-pdf?${params}`, { signal: controller.signal });
       if (!res.ok || !res.headers.get("content-type")?.includes("application/pdf")) {
         const body = await res.json().catch(() => null);
@@ -189,6 +209,37 @@ export function DownloadPlan({ today, date, weekStart, mealDates }: { today: str
                 </div>
                 <Switch id="pdf-shopping" checked={withShopping} onCheckedChange={toggleShopping} disabled={busy} />
               </div>
+              {withShopping && (
+                <div className="space-y-2 rounded-2xl border bg-card p-3">
+                  <p className="text-sm font-medium">{t("store")}</p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {([null, ...PRICE_STORES] as const).map((s) => (
+                      <button
+                        key={s ?? "none"}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => chooseStore(s)}
+                        aria-pressed={store === s}
+                        className={cn(
+                          "h-9 rounded-xl border px-1 text-xs font-semibold leading-tight",
+                          store === s ? cn("border-transparent ring-2 ring-primary", s ? STORES[s].className : "bg-primary text-primary-foreground") : "text-muted-foreground",
+                        )}
+                      >
+                        {s ? STORES[s].name : t("noStore")}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{t("storeHint")}</p>
+                  <Link
+                    href={shoppingHref}
+                    onClick={() => setOpen(false)}
+                    aria-disabled={selected.length === 0}
+                    className={buttonVariants({ variant: "outline", className: cn("h-10 w-full", selected.length === 0 && "pointer-events-none opacity-50") })}
+                  >
+                    <ShoppingCart /> {t("openShopping")}
+                  </Link>
+                </div>
+              )}
               <div className="flex items-start gap-3 rounded-2xl border bg-card p-3">
                 <div className="min-w-0 flex-1 space-y-1">
                   <Label htmlFor="pdf-plan" className="text-base">{t("plan")}</Label>

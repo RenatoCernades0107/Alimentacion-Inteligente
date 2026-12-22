@@ -2,7 +2,7 @@ import { Circle, Document, Font, Image, Link, Page, Path, Polyline, StyleSheet, 
 import { daysBetween, parseDate } from "@/lib/dates";
 import type { MealSlot, Unit } from "@/lib/types";
 import { CATEGORY_ORDER, formatAmount, formatQuantityUnit, type ShoppingEntry } from "./shopping";
-import type { PlanData, PlanMeal } from "./types";
+import type { PlanData, PlanMeal, PlanPriceRow } from "./types";
 
 export type Translate = (key: string, values?: Record<string, string | number>) => string;
 
@@ -257,6 +257,18 @@ function Shopping({ data, t, unitLabel }: { data: PlanData; t: Translate; unitLa
         <Text style={s.tiny}>{t("pdf.productsCount", { count: buy.length })}</Text>
       </View>
       <Text style={s.lead}>{t("pdf.shoppingIntro", { count: shopping.mealCount })}</Text>
+      {shopping.prices && buy.length > 0 && (
+        <View style={{ marginTop: 10, padding: 10, borderRadius: 8, backgroundColor: COLOR.brandSoft, borderWidth: 1, borderColor: COLOR.brandLine, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: "Helvetica-Bold", color: COLOR.brandDark, fontSize: 10 }}>{t("shopping.estimatedTotal", { store: shopping.prices.storeName })}</Text>
+            <Text style={s.tiny}>
+              {t("shopping.pricesOf", { date: shopping.prices.day })}
+              {shopping.prices.unchosen > 0 ? `  ·  ${t("shopping.missingChoices", { count: shopping.prices.unchosen })}` : ""}
+            </Text>
+          </View>
+          <Text style={{ fontFamily: "Helvetica-Bold", color: COLOR.brandDark, fontSize: 16 }}>{`S/ ${shopping.prices.total.toFixed(2)}`}</Text>
+        </View>
+      )}
 
       {buy.length === 0 && (
         <View style={{ marginTop: 14, padding: 14, borderRadius: 10, backgroundColor: COLOR.brandSoft, borderWidth: 1, borderColor: COLOR.brandLine }}>
@@ -275,7 +287,7 @@ function Shopping({ data, t, unitLabel }: { data: PlanData; t: Translate; unitLa
               <Text style={[s.tiny, { marginLeft: 6 }]}>{entries.length}</Text>
             </View>
             {entries.map((e) => (
-              <ShoppingRow key={e.foodId} entry={e} t={t} amounts={amounts} unitLabel={unitLabel} />
+              <ShoppingRow key={e.foodId} entry={e} t={t} amounts={amounts} unitLabel={unitLabel} price={shopping.prices ? (shopping.prices.rows[e.foodId] ?? null) : undefined} />
             ))}
           </View>
         );
@@ -318,7 +330,20 @@ function Shopping({ data, t, unitLabel }: { data: PlanData; t: Translate; unitLa
   );
 }
 
-function ShoppingRow({ entry, t, amounts, unitLabel }: { entry: ShoppingEntry; t: Translate; amounts: (list: ShoppingEntry["buy"]) => string; unitLabel: (u: Unit) => string }) {
+function ShoppingRow({
+  entry,
+  t,
+  amounts,
+  unitLabel,
+  price,
+}: {
+  entry: ShoppingEntry;
+  t: Translate;
+  amounts: (list: ShoppingEntry["buy"]) => string;
+  unitLabel: (u: Unit) => string;
+  /** Producto elegido en la tienda (null: sin elegir; undefined: lista sin precios). */
+  price?: PlanPriceRow | null;
+}) {
   return (
     <View wrap={false} style={{ flexDirection: "row", alignItems: "flex-start", gap: 8, paddingVertical: 5, borderBottomWidth: 0.5, borderBottomColor: COLOR.line }}>
       <Checkbox />
@@ -334,10 +359,21 @@ function ShoppingRow({ entry, t, amounts, unitLabel }: { entry: ShoppingEntry; t
           <Text style={[s.tiny, { color: COLOR.warn }]}>{t("pdf.haveOther", { amount: entry.elsewhere.map((a) => formatAmount(a, unitLabel)).join(" + ") })}</Text>
         )}
         <Text style={s.tiny}>{t("pdf.usedIn", { meals: mealsLabel(entry.meals, t) })}</Text>
+        {price && (
+          <Text style={{ marginTop: 2, fontSize: 8, color: COLOR.body }}>
+            {clean(price.product)}
+            {price.detail ? `  ·  ${price.detail}` : ""}
+          </Text>
+        )}
+        {price?.averages && <Text style={s.tiny}>{price.averages}</Text>}
+        {price === null && <Text style={[s.tiny, { color: COLOR.warn }]}>{t("shopping.notChosen")}</Text>}
       </View>
-      <Text style={{ fontSize: 10, fontFamily: "Helvetica-Bold", color: entry.buy.length ? COLOR.brandDark : COLOR.muted, maxWidth: 150, textAlign: "right" }}>
-        {entry.buy.length ? amounts(entry.buy) : t("pdf.toTaste")}
-      </Text>
+      <View style={{ alignItems: "flex-end", maxWidth: 150 }}>
+        <Text style={{ fontSize: 10, fontFamily: "Helvetica-Bold", color: entry.buy.length ? COLOR.brandDark : COLOR.muted, textAlign: "right" }}>
+          {entry.buy.length ? amounts(entry.buy) : t("pdf.toTaste")}
+        </Text>
+        {price?.total != null && <Text style={{ marginTop: 2, fontSize: 9.5, fontFamily: "Helvetica-Bold", color: COLOR.ink }}>{`S/ ${price.total.toFixed(2)}`}</Text>}
+      </View>
     </View>
   );
 }

@@ -36,6 +36,28 @@ export type PlanShopping = {
   proposals: number;
   /** Comidas planificadas de días que ya pasaron: no se cocinarán, así que no cuentan. */
   past: number;
+  /** Precios de la cadena elegida (null si se pidió sin tienda). */
+  prices?: PlanPrices | null;
+};
+
+/** Producto elegido para un alimento, con lo que hay que llevar y su precio de hoy. */
+export type PlanPriceRow = {
+  product: string;
+  /** "2 × S/ 4.50" o "0.75 kg × S/ 5.79" */
+  detail: string | null;
+  total: number | null;
+  /** Promedio guardado y entre cadenas, ya con formato ("Prom. S/ 4.70 · Entre tiendas S/ 4.80"). */
+  averages: string | null;
+};
+
+export type PlanPrices = {
+  storeName: string;
+  /** Día de los precios, ya con formato ("22 dic"). */
+  day: string;
+  total: number;
+  /** Alimentos por comprar sin producto elegido. */
+  unchosen: number;
+  rows: Record<string, PlanPriceRow | null>;
 };
 
 export type PlanData = {

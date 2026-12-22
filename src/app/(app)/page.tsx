@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { ShoppingCart } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { requireMember } from "@/lib/session";
 import { materializeSeries } from "@/lib/calendar";
 import { addDays, isValidDate, startOfWeek, todayIn } from "@/lib/dates";
@@ -94,6 +96,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               pending={(pending ?? []) as Meal[]}
               expiring={(expiring ?? []) as InventoryItem[]}
             />
+            <Link
+              href={`/shopping?dates=${Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).join(",")}`}
+              aria-label={t("shopping")}
+              className={buttonVariants({ variant: "outline", size: "icon", className: "size-9 shrink-0 rounded-full" })}
+            >
+              <ShoppingCart />
+            </Link>
             <DownloadPlan today={today} date={date} weekStart={weekStart} mealDates={mealDates} />
           </>
         }

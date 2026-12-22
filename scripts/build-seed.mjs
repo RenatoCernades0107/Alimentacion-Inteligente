@@ -81,17 +81,19 @@ const storeProducts = existsSync(storeFile) ? JSON.parse(readFileSync(storeFile,
 if (storeProducts.length) {
   sql += "delete from store_products where country = 'PE';\n";
   for (let i = 0; i < storeProducts.length; i += 200) {
-    sql += "insert into store_products (country, name, brand, barcodes, quantity, unit, pack, image_url, food_id, stores, store_urls)\n";
-    sql += "select 'PE', v.name, v.brand, v.barcodes, v.quantity, v.unit, v.pack, v.image_url, f.id, v.stores, v.store_urls::jsonb from (values\n";
+    sql += "insert into store_products (country, name, brand, barcodes, quantity, unit, pack, image_url, food_id, stores, store_urls, store_ids)\n";
+    sql += "select 'PE', v.name, v.brand, v.barcodes, v.quantity, v.unit, v.pack, v.image_url, f.id, v.stores, v.store_urls::jsonb, v.store_ids::jsonb from (values\n";
     sql += storeProducts
       .slice(i, i + 200)
       .map((p) => {
         if (!foodByKey.has(p.food)) errors.push(`producto "${p.name}": alimento desconocido "${p.food}"`);
         const urls = Object.fromEntries(p.stores.map((s) => [s.store, s.url]));
-        return `  (${q(p.name)}, ${q(p.brand)}, ${arr(p.barcodes)}, ${p.quantity ?? "null"}::numeric, ${q(p.unit)}, ${p.pack}, ${q(p.image)}, ${q(p.food)}, ${arr(p.stores.map((s) => s.store))}, ${q(JSON.stringify(urls))})`;
+        // Id del producto en cada cadena, para consultar precios (scripts/resolve-store-ids.mjs).
+        const ids = Object.fromEntries(p.stores.filter((s) => s.id).map((s) => [s.store, String(s.id)]));
+        return `  (${q(p.name)}, ${q(p.brand)}, ${arr(p.barcodes)}, ${p.quantity ?? "null"}::numeric, ${q(p.unit)}, ${p.pack}, ${q(p.image)}, ${q(p.food)}, ${arr(p.stores.map((s) => s.store))}, ${q(JSON.stringify(urls))}, ${q(JSON.stringify(ids))})`;
       })
       .join(",\n");
-    sql += "\n) as v(name, brand, barcodes, quantity, unit, pack, image_url, food_key, stores, store_urls)\nleft join foods f on f.key = v.food_key;\n\n";
+    sql += "\n) as v(name, brand, barcodes, quantity, unit, pack, image_url, food_key, stores, store_urls, store_ids)\nleft join foods f on f.key = v.food_key;\n\n";
   }
 }
 

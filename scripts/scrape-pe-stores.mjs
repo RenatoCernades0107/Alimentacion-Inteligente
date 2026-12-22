@@ -6,7 +6,7 @@
 //   node scripts/scrape-pe-stores.mjs            recorre las categorías de comida (~10 min) y guarda caché
 //   node scripts/scrape-pe-stores.mjs --cached   reprocesa la última consulta (para ajustar reglas)
 //   … --unmatched                                  además lista los productos sin alimento (para ampliar foods.mjs)
-// No guarda precios.
+// No guarda precios: guarda el id de cada producto en cada cadena, con el que se consultan (src/lib/prices/fetch.ts).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { foods } from "../supabase/data/foods.mjs";
 
@@ -135,6 +135,7 @@ const vtexItem = (store) => (p) => {
   const item = p.items?.[0] ?? {};
   return {
     store,
+    id: p.productId ?? null,
     name: p.productName,
     brand: p.brand || null,
     barcode: /^\d{8,14}$/.test(item.ean ?? "") ? item.ean : null,
@@ -189,6 +190,7 @@ async function tottusAll() {
       out.push(
         ...results.map((p) => ({
           store: "tottus",
+          id: p.productId ?? null,
           name: p.displayName,
           brand: p.brand ? p.brand.charAt(0) + p.brand.slice(1).toLowerCase() : null,
           barcode: null,
@@ -295,7 +297,7 @@ function merge(items) {
       group.barcodes.add(item.barcode);
       byBarcode.set(item.barcode, group);
     }
-    if (!group.stores.has(item.store)) group.stores.set(item.store, item.url);
+    if (!group.stores.has(item.store)) group.stores.set(item.store, { url: item.url, id: item.id ?? null });
     group.image ??= item.image;
     group.brand ??= item.brand;
     if (group.base === null && item.base !== null) Object.assign(group, { size: item.size, base: item.base });
@@ -310,7 +312,7 @@ function merge(items) {
     pack: g.pack,
     image: g.image,
     food: g.food,
-    stores: ORDER.filter((s) => g.stores.has(s)).map((s) => ({ store: s, url: g.stores.get(s) })),
+    stores: ORDER.filter((s) => g.stores.has(s)).map((s) => ({ store: s, ...g.stores.get(s) })),
   }));
 }
 
