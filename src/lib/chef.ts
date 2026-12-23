@@ -8,6 +8,7 @@
  * - Plan de respaldo sin IA (si la IA no responde) y validación de lo que propone la IA.
  */
 import { addDays, daysBetween } from "./dates";
+import { dishTraits, isAnimalFlesh, type DishTraits, type TraitItem } from "./dish-traits";
 import { mealTypeForSlot } from "./meals";
 import { kcalPerServing, macrosPerServing, portionFor, slotShare, type NutritionItem } from "./nutrition";
 import type { Suggestion } from "./suggestions";
@@ -21,7 +22,7 @@ export type Goal = (typeof GOALS)[number];
 export const SCOPES = ["today", "tomorrow", "week"] as const;
 export type Scope = (typeof SCOPES)[number];
 
-export const PREFS = ["pantry", "expiring", "quick", "peruvian", "american", "veggie"] as const;
+export const PREFS = ["pantry", "expiring", "quick", "veggie"] as const;
 export type Pref = (typeof PREFS)[number];
 
 export type ChefPrefs = { goal: Goal; scope: Scope; prefs: Pref[]; /** Primer día del plan (YYYY-MM-DD). */ start: string };
@@ -48,6 +49,8 @@ export type DishCard = {
   expiring: boolean;
   /** Lleva carne, aves o mariscos. */
   meat: boolean;
+  /** Fuente de proteína, verduras y fritura (para combinar bien las comidas). Falta en platos compartidos. */
+  traits?: DishTraits;
   /** Receta nueva inventada por el Chef (vive en el borrador hasta pasarla al calendario). */
   custom?: boolean;
 };
@@ -252,7 +255,8 @@ export function toCard(s: Suggestion): DishCard {
     have: s.have,
     total: s.total,
     expiring: s.expiringUsed > 0,
-    meat: (r.recipe_ingredients ?? []).some((i) => !i.optional && (i.food?.category === "meat" || i.food?.category === "seafood")),
+    meat: (r.recipe_ingredients ?? []).some((i) => !i.optional && !!i.food && isAnimalFlesh(i.food)),
+    traits: dishTraits((r.recipe_ingredients ?? []).filter((i) => i.food) as TraitItem[], r.servings, [r.name_es, r.name_en]),
   };
 }
 
@@ -288,13 +292,10 @@ export function dayTotals(plan: Plan, date: string, slots: MealSlot[], cards: Re
 
 // ──────────────────────────────────────────── Puntaje ───────────────────────────────────────────
 
-/** Encaja con las preferencias "duras" (país, sin carne, rápido). */
+/** Encaja con las preferencias "duras" (sin carne, rápido). */
 export function allowed(card: DishCard, prefs: Pref[]): boolean {
   if (prefs.includes("veggie") && card.meat) return false;
   if (prefs.includes("quick") && (card.time ?? 0) > 40) return false;
-  const pe = prefs.includes("peruvian");
-  const us = prefs.includes("american");
-  if (pe !== us && card.country !== (pe ? "PE" : "US")) return false;
   return true;
 }
 
@@ -361,11 +362,95 @@ export function tasteDeck(cards: DishCard[], goal: Goal, prefs: Pref[], slots: M
   return out;
 }
 
+// ───────────────────────────────────── Equilibrio del plan ──────────────────────────────────────
+
+/** Carnes rojas en almuerzos y cenas de una semana: a partir de aquí se evitan. */
+export const MAX_RED_MEAT = 3;
+/** Verdura y fruta al día por debajo de la cual se avisa (la OMS sugiere 400 g; aquí con margen). */
+const LOW_VEG_FRUIT_G = 300;
+
+const isMain = (slot: MealSlot) => slot === "lunch" || slot === "dinner";
+
+/** Almuerzos y cenas del plan (de las fechas dadas) con su tarjeta. */
+function mainDishes(plan: Plan, dates: ReadonlySet<string>, cards: ReadonlyMap<string, DishCard>) {
+  return Object.entries(plan).flatMap(([k, e]) => {
+    const { date, slot } = parseSlotKey(k);
+    const card = e && cards.get(e.recipeId);
+    return card && isMain(slot) && dates.has(date) ? [{ date, slot, card }] : [];
+  });
+}
+
+/** Cuánto suma o resta un plato por cómo combina con lo que ya hay en el plan (0 = da igual). */
+function balanceScore(card: DishCard, date: string, slot: MealSlot, mains: ReturnType<typeof mainDishes>, days: number): number {
+  const t = card.traits;
+  if (!t) return 0;
+  let score = (Math.min(t.vegFruitG, 200) / 200) * 0.4;
+  if (!isMain(slot)) return score;
+  const sameDay = mains.filter((m) => m.date === date);
+  const count = (base: DishTraits["base"]) => mains.filter((m) => m.card.traits?.base === base).length;
+  if (t.base && sameDay.some((m) => m.card.traits?.base === t.base)) score -= 0.8;
+  if (t.base && mains.some((m) => m.date === addDays(date, -1) && m.slot === slot && m.card.traits?.base === t.base)) score -= 0.3;
+  if (t.base === "red_meat" && count("red_meat") >= MAX_RED_MEAT) score -= 3;
+  if (days >= 5 && (t.base === "fish" || t.base === "legume") && count(t.base) < 2) score += 0.4;
+  if (t.fried && sameDay.some((m) => m.card.traits?.fried)) score -= 0.8;
+  if ((card.fat ?? 0) > 30 && sameDay.some((m) => (m.card.fat ?? 0) > 30)) score -= 0.5;
+  return score;
+}
+
+export type PlanCheck = {
+  days: { date: string; kcal: number; protein: number; vegFruitG: number; complete: boolean; issues: PlanIssue[] }[];
+  /** Señales de todo el plan. */
+  issues: PlanIssue[];
+};
+export type PlanIssue = "low_protein" | "low_kcal" | "high_kcal" | "low_veg" | "same_protein" | "fried_twice" | "much_red_meat" | "no_fish" | "no_legumes";
+
+/**
+ * Revisa el borrador con las porciones de quien mira, para que la IA corrija con cifras y no a ojo. Los
+ * totales de un día solo se juzgan si todas sus franjas están en el borrador (`complete`).
+ */
+export function checkPlan(plan: Plan, dates: string[], slots: MealSlot[], cards: ReadonlyMap<string, DishCard>, targets: DayTargets, mealsPerDay: number): PlanCheck {
+  const mains = mainDishes(plan, new Set(dates), cards);
+  const days = dates.flatMap((date) => {
+    const total = dayTotals(plan, date, slots, cards, targets.kcal, mealsPerDay);
+    if (!total.filled) return [];
+    let vegFruitG = 0;
+    let known = true;
+    for (const slot of slots) {
+      const card = cards.get(plan[slotKey(date, slot)]?.recipeId ?? "");
+      if (!card) continue;
+      if (!card.traits || card.protein == null || card.kcal == null) known = false;
+      vegFruitG += (card.traits?.vegFruitG ?? 0) * myServing(card, slot, targets.kcal, mealsPerDay).portion;
+    }
+    const complete = known && total.filled === slots.length;
+    const issues: PlanIssue[] = [];
+    if (complete) {
+      if (total.protein < targets.protein * 0.8) issues.push("low_protein");
+      if (total.kcal < targets.kcal * 0.85) issues.push("low_kcal");
+      if (total.kcal > targets.kcal * 1.15) issues.push("high_kcal");
+      if (vegFruitG < LOW_VEG_FRUIT_G) issues.push("low_veg");
+    }
+    const [a, b] = mains.filter((m) => m.date === date).map((m) => m.card.traits);
+    if (a?.base && a.base === b?.base) issues.push("same_protein");
+    if (a?.fried && b?.fried) issues.push("fried_twice");
+    return [{ date, kcal: total.kcal, protein: total.protein, vegFruitG: Math.round(vegFruitG), complete, issues }];
+  });
+  const issues: PlanIssue[] = [];
+  const count = (base: DishTraits["base"]) => mains.filter((m) => m.card.traits?.base === base).length;
+  if (count("red_meat") > MAX_RED_MEAT) issues.push("much_red_meat");
+  // Con pocos días no se puede pedir de todo.
+  if (new Set(mains.map((m) => m.date)).size >= 5) {
+    if (!count("fish")) issues.push("no_fish");
+    if (!count("legume")) issues.push("no_legumes");
+  }
+  return { days, issues };
+}
+
 // ─────────────────────────────────────── Plan de respaldo ───────────────────────────────────────
 
 /**
  * Plan sin IA: para cada franja libre, el plato que más encaja (los que te gustaron suman, los que
- * descartaste no entran), sin repetir el mismo plato en el día y repitiendo lo menos posible en la semana.
+ * descartaste no entran), sin repetir el mismo plato en el día, repitiendo lo menos posible en la semana y
+ * equilibrando el conjunto (`balanceScore`: alterna proteínas, pocas carnes rojas, verduras, sin doble fritura).
  */
 export function fallbackPlan(input: {
   cards: DishCard[];
@@ -386,19 +471,21 @@ export function fallbackPlan(input: {
   const uses = new Map<string, number>();
   for (const e of Object.values(plan)) if (e) uses.set(e.recipeId, (uses.get(e.recipeId) ?? 0) + 1);
 
+  const cards = new Map(input.cards.map((c) => [c.id, c]));
+  const range = new Set(input.dates);
+
   for (const date of input.dates) {
-    const today = new Set<string>();
+    // Lo que ya está puesto ese día (también más tarde): no se repite.
+    const today = new Set(input.slots.flatMap((s) => plan[slotKey(date, s)]?.recipeId ?? []));
     for (const slot of input.slots) {
       const key = slotKey(date, slot);
-      if (busy.has(key) || plan[key]) {
-        if (plan[key]) today.add(plan[key]!.recipeId);
-        continue;
-      }
+      if (busy.has(key) || plan[key]) continue;
       const candidates = input.cards.filter((c) => !disliked.has(c.id) && !today.has(c.id) && fitsSlot(c, slot));
       const strict = candidates.filter((c) => allowed(c, input.prefs));
       const pool = strict.length ? strict : candidates;
+      const mains = mainDishes(plan, range, cards);
       const best = pool
-        .map((c) => ({ c, s: scoreCard(c, input.goal, input.prefs) + (liked.has(c.id) ? 1.5 : 0) - (uses.get(c.id) ?? 0) * 1.2 }))
+        .map((c) => ({ c, s: scoreCard(c, input.goal, input.prefs) + balanceScore(c, date, slot, mains, input.dates.length) + (liked.has(c.id) ? 1.5 : 0) - (uses.get(c.id) ?? 0) * 1.2 }))
         .sort((a, b) => b.s - a.s)[0]?.c;
       if (!best) continue;
       plan[key] = { recipeId: best.id };

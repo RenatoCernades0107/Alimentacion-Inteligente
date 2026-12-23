@@ -13,7 +13,7 @@ App PWA (inicialmente para celular) optimizada para iPhone, cuya misión es gest
 2. **Comidas sugeridas.** El usuario puede ver y seleccionar las comidas sugeridas por la app.
    - Las sugerencias usan reglas simples (el Chef IA, punto 10, usa InferHub).
    - El usuario elige entre dos modos: "solo con lo que tengo" o "cualquier comida". En ambos se priorizan las comidas que más ingredientes comparten con el inventario y las que usan alimentos próximos a vencer.
-   - El usuario puede filtrar las comidas por país de origen (por ahora **Perú** y **USA**). Cualquier usuario puede ver comidas de cualquier país.
+   - El catálogo es de comida **peruana**. Las recetas de USA están desactivadas: no se sugieren, pero las comidas ya agendadas con ellas se siguen viendo.
 
 3. **Calendario de comidas.** Es la pantalla de inicio. El usuario verá su calendario de comidas y podrá agregar comidas de forma única o recurrente.
    - La familia configura cuántas comidas hace al día (3, 4 o 5). Con 3: desayuno, almuerzo y cena; con 4 y 5 se agregan meriendas.

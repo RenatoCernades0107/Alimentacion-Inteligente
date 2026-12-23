@@ -36,7 +36,7 @@ export async function loadChefData(supabase: SupabaseClient, familyId: string, t
           .order("date")
       : Promise.resolve({ data: null }),
   ]);
-  const cards: DishCard[] = suggest(recipes, inventory, { mode: "any", countries: ["PE", "US"], today }).map(toCard);
+  const cards: DishCard[] = suggest(recipes, inventory, { mode: "any", today }).map(toCard);
   const busy = new Map<SlotKey, string>();
   const calendar = new Map<SlotKey, CalendarMeal[]>();
   for (const m of (meals ?? []) as unknown as MealRow[]) {

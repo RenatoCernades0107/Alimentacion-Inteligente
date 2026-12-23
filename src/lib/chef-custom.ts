@@ -96,7 +96,7 @@ export function parseNewRecipe(raw: RawNewRecipe, foods: ChefFood[], find = food
     meal_types,
     servings: int(raw.servings, 1, 100) ?? 2,
     time_minutes: int(raw.time_minutes, 1, 1440),
-    country: raw.country === "US" ? "US" : "PE",
+    country: "PE",
     ingredients,
     steps,
   };
@@ -147,7 +147,7 @@ export function customDish(
       food: i.food as unknown as Food,
     })),
   };
-  const [s] = suggest([fake], ctx.inventory, { mode: "any", countries: [recipe.country], today: ctx.today });
+  const [s] = suggest([fake], ctx.inventory, { mode: "any", today: ctx.today });
   // Las recetas nuevas no traen las kcal de la base: la tarjeta se arma igual que las del catálogo.
   return { card: { ...toCard(s), custom: true }, recipe };
 }

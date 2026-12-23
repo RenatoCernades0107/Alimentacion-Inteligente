@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_RED_MEAT,
+  checkPlan,
+  toCard,
   dayTargets,
   dayTotals,
   defaultGoal,
@@ -23,7 +26,8 @@ import {
   type DraftData,
   type Plan,
 } from "./chef";
-import type { MealSlot } from "./types";
+import { suggest } from "./suggestions";
+import type { MealSlot, Recipe } from "./types";
 
 const card = (id: string, over: Partial<DishCard> = {}): DishCard => ({
   id, slug: id, name_es: id, name_en: id, emoji: null, image_url: null, country: "PE", meal_types: ["lunch", "dinner"],
@@ -74,11 +78,10 @@ describe("puntaje y mazo de gustos", () => {
     expect(scoreCard(byId.get("ceviche")!, "lose", [])).toBeGreaterThan(scoreCard(byId.get("lomo")!, "lose", []));
   });
 
-  it("respeta sin carne y país, y no repite platos", () => {
+  it("respeta sin carne y no repite platos", () => {
     const deck = tasteDeck(cards, "healthy", ["veggie"], slots, 3);
     expect(deck.every((c) => !c.meat)).toBe(true);
     expect(new Set(deck.map((c) => c.id)).size).toBe(deck.length);
-    expect(tasteDeck(cards, "healthy", ["american"], slots, 20).some((c) => c.country === "US")).toBe(true);
   });
 });
 
@@ -114,6 +117,65 @@ describe("plan de respaldo", () => {
     expect(t.filled).toBe(2);
     // Almuerzo 40 % de 2000 = 800 kcal → 1½ porciones de 550; cena 35 % = 700 → 2 de 300 (tope).
     expect(t.kcal).toBe(825 + 600);
+  });
+});
+
+describe("equilibrio del plan", () => {
+  const week = scopeDates("week", "2026-10-12");
+  const dish = (id: string, base: "red_meat" | "poultry" | "fish" | "legume", over: Partial<DishCard> = {}) =>
+    card(id, { traits: { base, vegFruitG: 120, fried: false }, ...over });
+  // Las carnes rojas tienen el mejor puntaje para músculo: sin equilibrio llenarían la semana.
+  const pool = [
+    card("avena", { meal_types: ["breakfast"], traits: { base: "dairy", vegFruitG: 0, fried: false } }),
+    ...["r1", "r2", "r3", "r4", "r5", "r6"].map((id) => dish(id, "red_meat", { protein: 45, carbs: 60, fat: 16 })),
+    ...["a1", "a2", "a3"].map((id) => dish(id, "poultry", { protein: 38 })),
+    ...["f1", "f2", "f3"].map((id) => dish(id, "fish", { protein: 36 })),
+    ...["m1", "m2"].map((id) => dish(id, "legume", { protein: 28 })),
+  ];
+  const map = new Map(pool.map((c) => [c.id, c]));
+
+  it("el plan de respaldo alterna proteínas y limita la carne roja", () => {
+    const plan = fallbackPlan({ cards: pool, dates: week, slots, goal: "muscle", prefs: [], liked: [], disliked: [], busy: [] });
+    const base = (d: string, s: MealSlot) => map.get(plan[slotKey(d, s)]!.recipeId)!.traits!.base;
+    const mains = week.flatMap((d) => [base(d, "lunch"), base(d, "dinner")]);
+    expect(mains.filter((b) => b === "red_meat").length).toBeLessThanOrEqual(MAX_RED_MEAT);
+    expect(mains).toContain("fish");
+    expect(mains).toContain("legume");
+    for (const d of week) expect(base(d, "lunch")).not.toBe(base(d, "dinner"));
+  });
+
+  it("no repite un plato que ya estaba puesto más tarde ese día", () => {
+    const plan = fallbackPlan({
+      cards: pool.filter((c) => ["avena", "f1", "a1"].includes(c.id)), dates: [week[0]], slots, goal: "muscle", prefs: [], liked: ["f1"], disliked: [], busy: [],
+      plan: { [slotKey(week[0], "dinner")]: { recipeId: "f1" } },
+    });
+    expect(plan[slotKey(week[0], "lunch")]?.recipeId).toBe("a1");
+  });
+
+  it("señala los problemas del borrador y no juzga los totales de un día a medias", () => {
+    const targets = dayTargets(2000, "muscle");
+    const fried = new Map([...map, ["x", card("x", { protein: 10, traits: { base: "red_meat", vegFruitG: 0, fried: true } })]]);
+    const plan: Plan = {
+      [slotKey(week[0], "breakfast")]: { recipeId: "x" },
+      [slotKey(week[0], "lunch")]: { recipeId: "x" },
+      [slotKey(week[0], "dinner")]: { recipeId: "x" },
+      [slotKey(week[1], "lunch")]: { recipeId: "x" },
+    };
+    const r = checkPlan(plan, week, slots, fried, targets, 3);
+    expect(r.days.map((d) => d.date)).toEqual([week[0], week[1]]);
+    expect(r.days[0].issues).toEqual(expect.arrayContaining(["low_protein", "low_veg", "same_protein", "fried_twice"]));
+    expect(r.days[1]).toMatchObject({ complete: false, issues: [] });
+    expect(r.issues).toEqual([]);
+  });
+
+  it("el atún en lata cuenta como pescado y no como plato sin carne", () => {
+    const food = (key: string, category: string) => ({ id: key, key, category, kcal_100g: 200, g_per_unit: 140, g_per_ml: null, protein_100g: 29, carbs_100g: 0, fat_100g: 8 });
+    const recipe = {
+      id: "causa", slug: "causa", country: "PE", name_es: "Causa de atún", name_en: "Tuna causa", meal_types: ["lunch"], servings: 2, kcal_per_serving: 300,
+      recipe_ingredients: [{ food_id: "tuna_can", quantity: 2, unit: "unit", optional: false, food: food("tuna_can", "pantry") }],
+    } as unknown as Recipe;
+    const [s] = suggest([recipe], [], { mode: "any", today: week[0] });
+    expect(toCard(s)).toMatchObject({ meat: true, traits: { base: "fish", vegFruitG: 0, fried: false } });
   });
 });
 

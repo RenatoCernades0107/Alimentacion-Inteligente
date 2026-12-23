@@ -10,10 +10,10 @@ import { loadFamilyTargets } from "@/lib/family-targets";
 import { loadFavoriteIds } from "@/lib/recipes";
 import { loadChefData } from "@/lib/chef-data";
 import { askChef, type ChefStep } from "@/lib/chef-ai";
-import { CustomRecipeSchema } from "@/lib/chef-drafts";
+import { CustomRecipeSchema, PrefListSchema } from "@/lib/chef-drafts";
 import { MAX_NEW_PER_TURN, customDish, foodLookup, parseNewRecipe } from "@/lib/chef-custom";
 import {
-  GOALS, MAX_CUSTOM, MAX_DAYS_AHEAD, PREFS, SCOPES, dayTargets, fallbackPlan, goalsFor, parseSlotKey, sanitizeReply, scopeDates,
+  GOALS, MAX_CUSTOM, MAX_DAYS_AHEAD, SCOPES, dayTargets, fallbackPlan, goalsFor, parseSlotKey, sanitizeReply, scopeDates,
   type ChefReply, type CustomDish, type CustomRecipe, type Plan, type SlotKey,
 } from "@/lib/chef";
 import es from "../../messages/es.json";
@@ -33,7 +33,7 @@ export const TurnInput = z.object({
   prefs: z.object({
     goal: z.enum(GOALS),
     scope: z.enum(SCOPES),
-    prefs: z.array(z.enum(PREFS)).max(PREFS.length),
+    prefs: PrefListSchema,
     start: z.string().refine(isValidDate),
   }),
   history: z.array(z.object({ role: z.enum(["user", "model"]), text: z.string().max(4000) })).max(80),
@@ -138,6 +138,9 @@ export async function runChefTurn(session: Member, raw: unknown, locale: "es" | 
   const favorites = [...favoriteIds].flatMap((id) => (bySlugId.has(id) ? [bySlugId.get(id)!] : []));
   const familyCtx = familyTargets.filter((m) => !(m.kind === "profile" && m.id === user.id)).map((m) => ({ name: m.name, kcal: m.kcal }));
 
+  // Armar un plan es lo que más se beneficia de pensar más; los cambios puntuales y dudas van más rápido.
+  const planning = input.intent === "build" || PLAN_REQUEST.test(history[history.length - 1].text);
+
   const ctx = { cards: cardMap, slots, dates: new Set(dates), busy: new Set<string>(busy.keys()), calendar };
   try {
     const { raw: rawReply, searched } = await askChef(
@@ -145,7 +148,7 @@ export async function runChefTurn(session: Member, raw: unknown, locale: "es" | 
         locale, name: profile.full_name?.split(" ")[0] ?? "", today, prefs, targets: dayTargets(target.kcal, goal), minor,
         profile: chefProfile(body.body, body.logs, body.target), mealsPerDay: family.meals_per_day, slots, dates,
         cards, plan, busy: inScopeBusy.map(([key, name]) => ({ key, name })), liked: input.liked, disliked: input.disliked,
-        foods, custom, calendar: calendarLines, history: past, pantry, family: familyCtx, favorites,
+        foods, custom, calendar: calendarLines, history: past, pantry, family: familyCtx, favorites, planning,
       },
       history,
       { onStep, onReasoning: (text) => emit({ type: "thinking", text }) },

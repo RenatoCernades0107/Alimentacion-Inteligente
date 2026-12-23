@@ -8,7 +8,7 @@ import { addDays, parseDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export const GOAL_EMOJI: Record<Goal, string> = { lose: "🔥", muscle: "💪", maintain: "⚖️", healthy: "🥗", energy: "⚡" };
-const PREF_EMOJI: Record<Pref, string> = { pantry: "🏠", expiring: "⏳", quick: "⏱️", peruvian: "🇵🇪", american: "🇺🇸", veggie: "🌱" };
+const PREF_EMOJI: Record<Pref, string> = { pantry: "🏠", expiring: "⏳", quick: "⏱️", veggie: "🌱" };
 
 /** Ajustes del plan: meta del día, objetivo, cuántos días y preferencias. */
 export function PrefsPanel({
@@ -37,9 +37,7 @@ export function PrefsPanel({
       ];
 
   const togglePref = (p: Pref) => {
-    let next = prefs.prefs.includes(p) ? prefs.prefs.filter((x) => x !== p) : [...prefs.prefs, p];
-    // Perú y USA juntos es lo mismo que ninguno.
-    if (next.includes("peruvian") && next.includes("american")) next = next.filter((x) => x !== "peruvian" && x !== "american");
+    const next = prefs.prefs.includes(p) ? prefs.prefs.filter((x) => x !== p) : [...prefs.prefs, p];
     onChange({ ...prefs, prefs: next });
   };
 

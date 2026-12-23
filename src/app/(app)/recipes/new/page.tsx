@@ -1,17 +1,13 @@
 import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { requireMember } from "@/lib/session";
 import { RecipeForm, type RecipeFormValues } from "@/components/recipes/recipe-form";
-import type { Country } from "@/lib/types";
 
 export default async function NewRecipePage() {
-  const { family } = await requireMember();
+  await requireMember();
   const t = await getTranslations("myRecipes");
-  const locale = await getLocale();
 
-  // País de origen sugerido: Perú para quien está en Lima o usa la app en español; si no, USA.
-  const country: Country = family.timezone === "America/Lima" || locale === "es" ? "PE" : "US";
   const initial: RecipeFormValues = {
     name: "",
     description: "",
@@ -19,7 +15,7 @@ export default async function NewRecipePage() {
     mealTypes: ["lunch", "dinner"],
     servings: "4",
     timeMinutes: "",
-    country,
+    country: "PE",
     sourceUrl: "",
     ingredients: [],
     steps: [],

@@ -156,9 +156,13 @@ function deadlineOf(req: JsonRequest) {
   return Date.now() + (req.budgetMs ?? 60_000);
 }
 
-/** Opciones por llamada: el tiempo que queda y sin reintentos automáticos. */
+/**
+ * Opciones por llamada: el tiempo que queda y sin reintentos automáticos. `timeout` del SDK solo cubre hasta
+ * que empieza la respuesta; `signal` corta también un streaming que se alarga más allá del plazo.
+ */
 function callOptions(deadline: number) {
-  return { timeout: Math.max(MIN_CALL_MS, deadline - Date.now()), maxRetries: 0 };
+  const ms = Math.max(MIN_CALL_MS, deadline - Date.now());
+  return { timeout: ms, maxRetries: 0, signal: AbortSignal.timeout(ms) };
 }
 
 function withSchemaHint(req: JsonRequest, messages = req.messages) {

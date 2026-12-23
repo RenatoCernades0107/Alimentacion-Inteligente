@@ -1,9 +1,10 @@
 import "server-only";
 import { z } from "zod";
 import { completeJsonWithTools, requireModel, type Tool } from "./ai";
-import { parseSlotKey, type ChatMessage, type ChefPrefs, type CustomDish, type DayTargets, type DishCard, type Plan, type RawReply, type Source } from "./chef";
+import { MAX_RED_MEAT, checkPlan, parseSlotKey, type ChatMessage, type ChefPrefs, type CustomDish, type DayTargets, type DishCard, type Plan, type PlanIssue, type RawReply, type Source } from "./chef";
 import { MAX_NEW_PER_TURN, customSlug, type ChefFood } from "./chef-custom";
 import { profileLines, type ChefProfile } from "./chef-profile";
+import type { ProteinBase } from "./dish-traits";
 import { hasWebSearch, isFoodHealthQuery, searchHealthWeb } from "./web-search";
 import type { MealSlot } from "./types";
 
@@ -98,7 +99,6 @@ const RESPONSE_SCHEMA = {
           meal_types: { type: "array", items: { type: "string", enum: ["breakfast", "lunch", "dinner", "snack"] } },
           servings: { type: "integer", description: "Porciones que rinde (normalmente 2–4)" },
           time_minutes: { type: "integer", description: "Tiempo total en minutos" },
-          country: { type: "string", enum: ["PE", "US"] },
           ingredients: {
             type: "array",
             description: "Ingredientes: SOLO alimentos de la lista 'Alimentos', escritos tal cual. Cantidades para todas las porciones.",
@@ -153,9 +153,23 @@ const PREF_TEXT: Record<ChefPrefs["prefs"][number], string> = {
   pantry: "usar lo que ya tiene en casa (prioriza recetas con más ingredientes en casa)",
   expiring: "aprovechar los alimentos que vencen pronto (marcados 'vence')",
   quick: "recetas rápidas (≤ 40 min)",
-  peruvian: "comida peruana",
-  american: "comida estadounidense",
   veggie: "sin carne ni mariscos",
+};
+
+const BASE_TEXT: Record<ProteinBase, string> = {
+  red_meat: "carne roja", poultry: "ave", fish: "pescado/marisco", egg: "huevo", legume: "menestra", dairy: "lácteo",
+};
+
+const ISSUE_TEXT: Record<PlanIssue, string> = {
+  low_protein: "proteína baja",
+  low_kcal: "se queda corto de kcal",
+  high_kcal: "se pasa de kcal",
+  low_veg: "poca verdura y fruta",
+  same_protein: "almuerzo y cena con la misma proteína",
+  fried_twice: "dos frituras el mismo día",
+  much_red_meat: "demasiada carne roja en el plan",
+  no_fish: "ningún pescado en el plan",
+  no_legumes: "ninguna menestra en el plan",
 };
 
 export type ChefContext = {
@@ -189,6 +203,8 @@ export type ChefContext = {
   family: { name: string; kcal: number | null }[];
   /** Recetas favoritas (slugs). */
   favorites: string[];
+  /** Pide armar un plan (varias franjas): el modelo piensa más antes de responder. */
+  planning: boolean;
 };
 
 /** Lo que va haciendo el Chef, para mostrarlo mientras piensa. */
@@ -198,8 +214,24 @@ export type ChefHooks = { onStep?: (step: ChefStep) => void; onReasoning?: (delt
 
 function catalogLine(c: DishCard) {
   const macros = c.protein != null ? `P${c.protein} C${c.carbs} G${c.fat}` : "macros ?";
-  const flags = [c.expiring && "vence", !c.meat && "sin carne"].filter(Boolean).join(",");
-  return `${c.slug} | ${c.name_es} | ${c.meal_types.join("/")} | ${c.kcal ?? "?"} kcal | ${macros} | ${c.time ?? "?"} min | ${c.country} | casa ${c.have}/${c.total}${flags ? ` | ${flags}` : ""}`;
+  // La app ajusta la porción a las kcal de cada quien: lo que distingue a un plato es su % de proteína.
+  const pct = c.protein != null && c.kcal ? ` (${Math.round((c.protein * 400) / c.kcal)}% prot)` : "";
+  const t = c.traits;
+  const flags = [t?.base && BASE_TEXT[t.base], t && `verd/fruta ${t.vegFruitG} g`, t?.fried && "fritura", c.expiring && "vence", !c.meat && "sin carne"]
+    .filter(Boolean)
+    .join(", ");
+  return `${c.slug} | ${c.name_es} | ${c.meal_types.join("/")} | ${c.kcal ?? "?"} kcal | ${macros}${pct} | ${c.time ?? "?"} min | casa ${c.have}/${c.total}${flags ? ` | ${flags}` : ""}`;
+}
+
+/** Revisión del borrador hecha por la app (cifras con la porción de quien mira), para el prompt. */
+function reviewLines(ctx: ChefContext, cards: ReadonlyMap<string, DishCard>) {
+  const { days, issues } = checkPlan(ctx.plan, ctx.dates, ctx.slots, cards, ctx.targets, ctx.mealsPerDay);
+  const list = (l: PlanIssue[]) => l.map((i) => ISSUE_TEXT[i]).join(", ");
+  const lines = days.map(
+    (d) => `  - ${d.date}${d.complete ? "" : " (parcial)"}: ${d.kcal} kcal, proteína ${d.protein} g, verdura y fruta ${d.vegFruitG} g${d.issues.length ? ` → ${list(d.issues)}` : ""}`,
+  );
+  if (issues.length) lines.push(`  - Todo el plan → ${list(issues)}`);
+  return lines.length ? `- Revisión del borrador (calculada por la app para la porción de esta persona):\n${lines.join("\n")}\n` : "";
 }
 
 /** Alimentos agrupados por categoría: "verduras: Tomate (unit), Cebolla (unit), …". */
@@ -216,6 +248,7 @@ function foodLines(foods: ChefFood[]) {
 function systemPrompt(ctx: ChefContext, canSearch: boolean) {
   const bySlugId = new Map([...ctx.cards, ...ctx.custom.map((d) => d.card)].map((c) => [c.id, c]));
   const slugOf = (id: string) => bySlugId.get(id)?.slug ?? "?";
+  const slugsOf = (ids: string[]) => ids.flatMap((id) => bySlugId.get(id)?.slug ?? []).join(", ") || "—";
   const t = ctx.targets;
   const planLines = Object.entries(ctx.plan)
     .filter(([, e]) => e)
@@ -241,20 +274,30 @@ Eres "Chef IA", nutricionista-cocinero de una app familiar peruana de planificac
 - Meta diaria (calculada por la app con sus datos): ${t.kcal} kcal · proteína ${t.protein} g · carbohidratos ${t.carbs} g · grasa ${t.fat} g${t.estimated ? " (referencial: aún no completa peso y estatura; puedes sugerirle completarlos en la sección Peso)" : ""}.
 ${profileLines(ctx.profile).join("\n")}
 ${ctx.minor ? "- ES MENOR DE EDAD: nunca propongas déficit calórico, dietas para bajar de peso, ayunos ni restricciones; enfócate en variedad, crecimiento y hábitos.\n" : ""}- Preferencias: ${ctx.prefs.prefs.length ? ctx.prefs.prefs.map((p) => PREF_TEXT[p]).join("; ") : "ninguna en particular"}.
-- Le gustan: ${ctx.liked.map(slugOf).join(", ") || "—"}.
-- No le gustan (NUNCA los propongas): ${ctx.disliked.map(slugOf).join(", ") || "—"}.
+- Le gustan: ${slugsOf(ctx.liked)}.
+- No le gustan (NUNCA los propongas): ${slugsOf(ctx.disliked)}.
 - Favoritas: ${ctx.favorites.join(", ") || "—"} (úsalas solo si encajan con lo que pide y con su objetivo; no son obligatorias).
 ${ctx.family.length ? `- Su familia también come estos platos (la app ajusta la porción de cada uno): ${ctx.family.map((f) => `${f.name}${f.kcal ? ` ~${f.kcal} kcal/día` : ""}`).join(", ")}.\n` : ""}
 # El plan
 - Días: ${ctx.dates.join(", ")}. Franjas de cada día (en orden): ${ctx.slots.join(", ")}.
 - Franjas que ya tienen comida en el calendario: ver "Calendario". No van en "plan": para cambiarlas usa "calendar".
 - Borrador actual: ${planLines.join("; ") || "vacío"}${free > 0 ? ` (${free} franjas libres)` : ""}.
-- La app reparte las kcal del día por franja (el almuerzo es la principal) y ajusta la porción de cada persona sola: elige platos por tipo y perfil de macros, no calcules gramos ni porciones.
+${reviewLines(ctx, bySlugId)}- La app reparte las kcal del día por franja (el almuerzo es la principal) y ajusta la porción de cada persona sola: elige platos por tipo y perfil de macros, no calcules gramos ni porciones. Por eso, para subir la proteína del día elige platos con mayor "% prot", no con más kcal.
+
+# Cocina
+- El catálogo es de comida peruana (costa, sierra y selva). Propón platos peruanos y combinaciones que una familia peruana comería de verdad: desayuno sencillo, almuerzo como comida fuerte, cena más ligera (sopas, pescado, guisos livianos, ensaladas con proteína).
+- No propongas por tu cuenta comida estadounidense (hamburguesas, mac and cheese, pancakes, BBQ…). Si te piden algo así, ofrece una versión casera con ingredientes peruanos.
 
 # Cómo armar un buen plan
+Antes de responder, diseña en este orden (sin contarlo en el mensaje):
+1. Fija lo que manda: franjas ocupadas, lo que no le gusta, sus preferencias y lo que vence.
+2. Reparte primero las proteínas de almuerzos y cenas en los días (en una semana, si come de todo: pescado 2–3 veces, menestras 2–3, ave 3–4, carne roja máx. ${MAX_RED_MEAT}), sin la misma proteína en almuerzo y cena del mismo día.
+3. Elige platos concretos para ese reparto y completa con desayunos y meriendas que sumen lo que falte (proteína, fruta, lácteos).
+4. Revisa cada día: proteína cerca de la meta, al menos un plato con buena verdura, máximo una fritura, sin dos comidas pesadas (almuerzo pesado → cena ligera). Aprovecha ingredientes en común entre días para comprar menos y no desperdiciar.
+5. Si algo falla, cámbialo antes de responder. Si el borrador trae una "Revisión" con problemas y te piden mejorarlo, corrige justo esos.
+Criterios:
 - Proteína repartida en el día (en almuerzo y cena siempre una fuente clara; en el desayuno idealmente también).
-- Repetir o variar: NO asumas que quiere variedad. Mucha gente repite sus platos cada semana a propósito: si su historial muestra que repite, o lo pide, repite sin problema. Varía solo si lo pide o no hay señal clara; si dudas, pregúntale. No pongas el mismo plato dos veces el mismo día salvo que lo pida. Carnes rojas máx. 2–3 veces por semana.
-- Equilibrio: si un almuerzo es pesado (frituras, mucha grasa), que la cena sea ligera. Prefiere platos con verduras, menestras y pescado.
+- Repetir o variar: NO asumas que quiere variedad. Mucha gente repite sus platos cada semana a propósito: si su historial muestra que repite, o lo pide, repite sin problema. Varía solo si lo pide o no hay señal clara; si dudas, pregúntale. No pongas el mismo plato dos veces el mismo día salvo que lo pida.
 - Ajusta al objetivo: bajar grasa → platos saciantes, proteína alta y kcal moderadas; músculo → proteína alta en cada comida; energía → carbohidratos de calidad antes/después de entrenar.
 - Si eligió "con lo que tengo" o "lo que vence", prioriza platos con más ingredientes en casa o marcados "vence" y dilo.
 - En "reason" (máx. 90 caracteres) da el dato concreto: proteína, kcal, tiempo, ingrediente que vence o por qué encaja con su objetivo.
@@ -284,7 +327,9 @@ ${ctx.pantry.map((p) => `${p.name}: ${p.quantity} ${p.unit}${p.expires ? `, venc
 - Prefiere el catálogo; crea una receta nueva solo si te la piden o si el catálogo no tiene nada que encaje con lo que pide (máx. ${MAX_NEW_PER_TURN} por respuesta).
 - Ingredientes: SOLO alimentos de la lista "Alimentos" de abajo, escritos tal cual (sin marcas ni variantes). Si falta algo menor, usa el más parecido de la lista o déjalo fuera. Mínimo 2 ingredientes.
 - Cantidades realistas para las porciones que indicas, en la unidad entre paréntesis (g, ml, unit = unidades). Sal, pimienta y especias pueden ir "al gusto" (quantity y unit null).
-- Pasos claros y cortos (3–8). Nombre atractivo y descriptivo, en español y en inglés.
+- Diseña un plato completo y coherente: una fuente de proteína (~100–180 g de carne, ave o pescado crudo por porción, 2 huevos, o 70–90 g de menestra seca), verdura (≥ 100 g por porción en almuerzo y cena), un carbohidrato medido (60–80 g de arroz, quinua o fideos secos, o 150–250 g de papa, camote o yuca) y poco aceite (5–10 ml por porción). Un solo carbohidrato principal, salvo que el plato tradicional lleve dos.
+- Dale sabor con técnica peruana: aderezo de cebolla, ajo y ají, hierbas (culantro, huacatay, hierbabuena), limón o sarza criolla. Que los ingredientes y los pasos coincidan: todo lo que se usa en los pasos está en la lista, y al revés.
+- Pasos claros y cortos (3–8), con tiempos y puntos de cocción (pollo y cerdo bien cocidos; menestras remojadas). Nombre atractivo y descriptivo, en español y en inglés.
 - La app calcula sola las kcal y macros de la receta a partir de los ingredientes: no los inventes; elige ingredientes y cantidades que encajen con el objetivo.
 - Ponla en "plan" con slug = su "ref" (o en "calendar" si la franja ya está en el calendario, o en "alternatives"). En el mensaje menciona que es una receta nueva creada para ella/él.
 - Las recetas nuevas ya creadas en este borrador están en el catálogo con slug "nueva-…": reúsalas por ese slug, no las vuelvas a crear.
@@ -301,7 +346,7 @@ ${canSearch ? `
 - Si la usas, apóyate en sus resultados, no inventes cifras y pon en "sources" las URLs que usaste.
 ` : ""}
 # Catálogo
-(slug | nombre | tipos | kcal por porción | macros g por porción | tiempo | país | ingredientes en casa | marcas)
+(slug | nombre | tipos | kcal por porción | macros g por porción | tiempo | ingredientes en casa | proteína principal y marcas)
 ${ctx.cards.map(catalogLine).join("\n")}
 ${ctx.custom.length ? `\n# Recetas nuevas de este borrador (creadas por ti)\n${ctx.custom.map((d) => catalogLine({ ...d.card, slug: customSlug(d.card.id) })).join("\n")}\n` : ""}
 # Alimentos (para recetas nuevas; nombre (unidad))
@@ -350,7 +395,7 @@ export async function askChef(ctx: ChefContext, history: ChatMessage[], hooks: C
     name: "chef_reply",
     schema: RESPONSE_SCHEMA,
     temperature: 0.7,
-    reasoningEffort: "low",
+    reasoningEffort: ctx.planning ? "medium" : "low",
     // La acción del servidor tiene 90 s: se deja margen para leer y validar.
     budgetMs: 70_000,
     tools: canSearch ? [webSearchTool(searched, hooks)] : [],

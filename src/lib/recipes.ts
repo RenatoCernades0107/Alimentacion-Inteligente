@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Country, InventoryItem, Recipe, RecipeIngredient } from "@/lib/types";
+import type { InventoryItem, Recipe, RecipeIngredient } from "@/lib/types";
+import { isActiveRecipe } from "@/lib/recipe-catalog";
 
 export const RECIPE_SELECT = "*, recipe_ingredients(food_id, quantity, unit, optional, position, food:foods(*))";
 
@@ -13,7 +14,7 @@ export function sortIngredients(list: RecipeIngredientRow[] | undefined) {
 }
 
 /**
- * Recetas que ve el usuario (RLS): el catálogo y las propias de su familia, con ingredientes.
+ * Recetas que se le ofrecen al usuario (RLS): el catálogo activo (src/lib/recipe-catalog.ts) y las propias de su familia, con ingredientes.
  * Las recetas propias de otras familias nunca llegan; no hace falta filtrar aquí.
  */
 export async function loadRecipesAndInventory(supabase: SupabaseClient, familyId: string) {
@@ -21,7 +22,7 @@ export async function loadRecipesAndInventory(supabase: SupabaseClient, familyId
     supabase.from("recipes").select(RECIPE_SELECT).order("name_es"),
     supabase.from("inventory_items").select("*").eq("family_id", familyId),
   ]);
-  return { recipes: (recipes ?? []) as Recipe[], inventory: (inventory ?? []) as InventoryItem[] };
+  return { recipes: ((recipes ?? []) as Recipe[]).filter(isActiveRecipe), inventory: (inventory ?? []) as InventoryItem[] };
 }
 
 /** Ids de las recetas favoritas del usuario (la tabla solo deja ver las propias). */
@@ -34,9 +35,4 @@ export async function loadFavoriteIds(supabase: SupabaseClient, userId: string) 
 export async function loadMemberNames(supabase: SupabaseClient, familyId: string) {
   const { data } = await supabase.from("profiles").select("id, full_name").eq("family_id", familyId);
   return new Map((data ?? []).map((p) => [p.id as string, ((p.full_name as string | null) ?? "").trim().split(/\s+/)[0] ?? ""]));
-}
-
-export function parseCountries(v: string | string[] | undefined): Country[] {
-  const list = (Array.isArray(v) ? v : (v ?? "").split(",")).filter((c): c is Country => c === "PE" || c === "US");
-  return list.length ? list : ["PE", "US"];
 }

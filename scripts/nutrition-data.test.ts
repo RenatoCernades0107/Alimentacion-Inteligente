@@ -77,7 +77,8 @@ describe("kcal de las recetas", () => {
   const rows = recipeList.map((r) => ({ slug: r.slug, ...kcalPerServing(items(r), r.servings) }));
 
   it("todas son completas y realistas por porción", () => {
-    expect(rows.length).toBe(57);
+    expect(rows.length).toBe(90);
+    expect(new Set(rows.map((r) => r.slug)).size).toBe(rows.length);
     for (const r of rows) {
       expect(r.complete, `${r.slug} incompleta`).toBe(true);
       expect(r.kcal, r.slug).toBeGreaterThanOrEqual(100);
