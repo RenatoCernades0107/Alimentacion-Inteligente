@@ -80,7 +80,19 @@ Ver [specs.md](specs.md) para los requerimientos y [README.md](README.md) para l
 - [ ] Probar el Chef con la llave real de InferHub y ajustar el prompt con conversaciones reales
 - [ ] Límite de uso del Chef por familia (hoy solo se limita el largo de los mensajes y del historial)
 
-## 9. Pendiente
+## 9. Lista de compras con precios
+- [x] Pantalla `/shopping`: lo que falta comprar en los días elegidos, con selector de tienda (Plaza Vea, Wong, Tottus)
+- [x] La familia elige el producto de cada alimento en cada tienda (se recuerda); opciones ordenadas por lo más barato para la cantidad que falta o por precio por kg / L
+- [x] Precio de hoy (consultado a la tienda), precio tachado, promedio guardado desde el primer registro y promedio entre tiendas; total estimado
+- [x] Cantidad a llevar: paquetes redondeados hacia arriba, o kilos de a lo que vende la tienda (unitMultiplier); unidades ↔ gramos con `g_per_unit` (`src/lib/prices/pricing.test.ts`)
+- [x] Historial: cada precio consultado se guarda por día (`store_prices`); cron diario `/api/cron/prices` para los productos elegidos
+- [x] Reporte `/shopping/report`: canasta, curva, promedio / mínimo / máximo y variación de cada producto en el último año
+- [x] PDF con la tienda elegida: producto, cantidad, precio por fila y total
+- [x] Permisos por RLS (`supabase/tests/shopping_rls.sql`)
+- [ ] Tambo: no publica precios por producto
+- [ ] Confirmar que Vercel (servidores fuera de Perú) puede consultar las APIs de las tiendas; si alguna bloquea, mover la consulta a otro lado
+
+## 10. Pendiente
 - [ ] Levantar Supabase (local o en la nube) y probar el flujo completo de punta a punta
 - [ ] Configurar credenciales de Google OAuth
 - [ ] Deploy (Vercel + Supabase) y probar en iPhone real

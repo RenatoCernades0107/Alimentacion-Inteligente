@@ -18,7 +18,7 @@ PWA para gestionar el inventario de comida de la familia y planificar sus comida
 | `src/app/api/recipes/[id]/image/` | Genera con IA la foto de una receta que no tiene (`src/lib/dish-image.ts`) |
 | `src/app/api/meals/[id]/portions/` | Tabla de porciones de una comida (se pide al abrirla) |
 | `src/lib/plan-review*.ts`, `src/app/api/plan-review/`, `src/components/plan-review/` | "Opinión IA": revisión honesta del plan de comidas (ver abajo) |
-| `supabase/tests/` | Pruebas de permisos (RLS + funciones) en SQL: `body_rls.sql`, `recipes_rls.sql`, `chef_drafts_rls.sql`, `chef_shares_rls.sql` (se corren igual: sobre una base desechable con migraciones y seed aplicados) |
+| `supabase/tests/` | Pruebas de permisos (RLS + funciones) en SQL: `body_rls.sql`, `recipes_rls.sql`, `chef_drafts_rls.sql`, `chef_shares_rls.sql`, `shopping_rls.sql` (se corren igual: sobre una base desechable con migraciones y seed aplicados) |
 | `supabase/migrations/` | Esquema, RLS (permisos padres/hijos) y funciones |
 | `supabase/data/` | Catálogo de alimentos, sus kcal y macros (`nutrition.mjs`), vitaminas y minerales (`micros.mjs`) y recetas (las de Perú se ofrecen; las de USA están desactivadas, ver `src/lib/recipe-catalog.ts`) → `node scripts/build-seed.mjs` genera `supabase/seed.sql` |
 | `messages/` | Textos en español e inglés |
